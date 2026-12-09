@@ -95,7 +95,8 @@ var DEFAULT_PORT = 8099, NOT_VETRO = [8001, 8002];          // 8001/8002: the sc
 var PORT_FILES = [(process.env.HOME || "/home/owner") + "/apps_rw/APLauncher/data/vetro-port",
                   "/opt/usr/home/owner/apps_rw/APLauncher/data/vetro-port"];
 /* Tried when the open ports cannot be read. */
-var USUAL_PORTS = [8098, 8100, 8097, 9000, 9099, 8090, 8088, 8080, 8888, 9090, 8199, 18099];
+var USUAL_PORTS = [8098, 8100, 8097, 9000, 9099, 8090, 8088, 8080, 8888, 9090, 8199, 18099,
+                   8000, 8008, 8081, 8800, 8899, 9001, 9098, 10099];   // the same as APL Launcher Setup (installer/Vetro.cs); 8000: #75
 var PROBE_CONNECT_MS = 1500, PROBE_ANSWER_MS = 3000, PORT_RETRY_MS = 30000, MAX_PROBES = 64;
 var savedPort = rememberedPort() || DEFAULT_PORT, vetroPort = savedPort;
 var portHow = vetroPort === DEFAULT_PORT ? "default" : "remembered", portProblem = "";
@@ -174,8 +175,8 @@ function listeningPorts() {
 }
 
 /* Probes ports at once on one address: done(the ports that answered like Vetro, how many were tried, where they came from). */
-function probeAll(host, exclude, done) {
-    var ports = listeningPorts(), from = "open ports";
+function probeAll(host, exclude, done, list) {
+    var ports = list || listeningPorts(), from = list ? "usual ports" : "open ports";
     if (!ports.length) { ports = USUAL_PORTS; from = "usual ports"; }
     ports = ports.filter(function (p) { return exclude.indexOf(p) < 0; }).slice(0, MAX_PROBES);
     var left = ports.length, vetros = [];
@@ -206,8 +207,14 @@ function checkPort(done) {
     }
     function scan(host, why) {
         probeAll(host, tried, function (vetros, count, from) {
-            if (vetros.length) found(vetros[0], "found among " + count + " " + from);
-            else gaveUp(why + ", not among " + count + " " + from);
+            if (vetros.length) { found(vetros[0], "found among " + count + " " + from); return; }
+            if (from === "usual ports") { gaveUp(why + ", not among " + count + " " + from); return; }
+            /* (1.3.14) the open ports this service can read may not show Vetro's (Vetro on 8000 not found, #75):
+               the usual ones too, those not tried yet */
+            probeAll(host, tried, function (v2, count2) {
+                if (v2.length) found(v2[0], "found among " + count2 + " usual ports");
+                else gaveUp(why + ", not among " + count + " open ports nor " + count2 + " usual ports");
+            }, USUAL_PORTS.filter(function (p) { return tried.indexOf(p) < 0; }));
         });
     }
     // The first address that is not blocked (Tizen 9 refuses 127.0.0.1 to services, The Frame 2025 both loopback forms)
