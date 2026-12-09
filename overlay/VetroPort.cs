@@ -24,7 +24,8 @@ namespace APL
         internal const int Default = 8099;
         private static readonly int[] NotVetro = { 8001, 8002 };     // the screen's own remote API
         /// <summary>Tried when the open ports cannot be read.</summary>
-        private static readonly int[] UsualPorts = { 8098, 8100, 8097, 9000, 9099, 8090, 8088, 8080, 8888, 9090, 8199, 18099 };
+        private static readonly int[] UsualPorts = { 8098, 8100, 8097, 9000, 9099, 8090, 8088, 8080, 8888, 9090, 8199, 18099,
+                                                     8000, 8008, 8081, 8800, 8899, 9001, 9098, 10099 };   // the same as APL Launcher Setup; 8000: #75
         private static readonly TimeSpan ProbeConnect = TimeSpan.FromSeconds(1.5), ProbeAnswer = TimeSpan.FromSeconds(3);
         private static readonly TimeSpan RetryAfter = TimeSpan.FromSeconds(30);
         private const int MaxProbes = 64;
@@ -93,7 +94,13 @@ namespace APL
                 Kind[] kinds = await Task.WhenAll(ports.Select(p => Probe(host, p)));
                 for (int i = 0; i < ports.Count; i++)
                     if (kinds[i] == Kind.Vetro) { Found(ports[i], "found among " + ports.Count + " " + from, t0); return; }
-                GaveUp(why + ", not among " + ports.Count + " " + from);
+                if (from == "usual ports") { GaveUp(why + ", not among " + ports.Count + " " + from); return; }
+                // (1.3.14) the open ports read here may not show Vetro's (Vetro on 8000 not found, #75): the usual ones too
+                List<int> usual = UsualPorts.Where(p => !tried.Contains(p) && !ports.Contains(p)).Take(MaxProbes).ToList();
+                Kind[] kinds2 = await Task.WhenAll(usual.Select(p => Probe(host, p)));
+                for (int i = 0; i < usual.Count; i++)
+                    if (kinds2[i] == Kind.Vetro) { Found(usual[i], "found among " + usual.Count + " usual ports", t0); return; }
+                GaveUp(why + ", not among " + ports.Count + " open ports nor " + usual.Count + " usual ports");
             }
             catch (Exception ex) { GaveUp(ex.Message); }
             finally { Volatile.Write(ref checking, 0); }
