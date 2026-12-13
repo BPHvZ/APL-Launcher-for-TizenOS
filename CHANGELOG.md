@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.14
+- **Deutsch** (#80, #81), by heeeedi, and **Español** (#79). Settings > General & Privacy > Language, or by itself on a screen set to German or Spanish (Latin America's Spanish for TMDB and Steam on a screen of the Americas, Spain's otherwise).
+- **Home in APL TV** (#82), by heeeedi. Settings > Remote and Devices > Home in APL TV (on by default): with APL TV in front, Home first goes back to APL TV's own Home page, the video going on in the corner; Home there opens APL Launcher. Home twice still shows the open apps, Home held the Control Center.
+- **At Power-On** (#83), by heeeedi. Settings > General & Privacy > At Power-On: APL Launcher, or APL TV with the launcher already loaded behind it. Only at a full start of the screen, not after standby. Needs Start on APL Launcher (Samsung, LG with root) or APL Launcher as the Home app (Android).
+- **A picture for the last channel in APL TV's Top Shelf** (#84), by heeeedi. A picture of what is on now, the channel's logo over it, instead of its logo alone (with APL TV 2.1.4 and later).
+- **Vetro on port 8000 found by the TV too** (#75). Setup looked for Vetro on 8000 since 1.3.13, but the launcher's service and APL Overlay on the TV only tried 8099 and a shorter list: they now try the same ports as Setup.
+
 ## 1.3.13
 - **Aerial videos play again** (#72, #77). Apple's Aerial server now only answers over https, with a certificate from Apple's own authority that TVs don't know, so every video was turned away and the screen saver fell back to the app artwork. The launcher's service on the TV now fetches the videos itself, checking Apple's real certificate, and passes them to the player on 127.0.0.1 (Samsung: the launcher's bridge; LG: its helper service; Android: the app). Only Apple's Aerial videos go through it. Tried from a PC: a 1080p and a 4K video come through with their byte ranges, and any other address is refused. Also removed: a check added in 1.3.12 that could stop a video playing fine on Samsung (it stays on Android, where it was needed).
 - **Aerial behind the Home Screen.** Settings > Appearance > Top Shelf > Wallpaper > Aerial (Video): Apple's videos play behind the Home Screen, two at a time with a crossfade as in the screen saver, day or night ones by the hour. They only play with the Home Screen in front (not under an app, the screen saver or a trailer), in 1080p.

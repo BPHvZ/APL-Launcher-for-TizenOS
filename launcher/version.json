@@ -1,8 +1,8 @@
 {
- "version": "1.3.13",
+ "version": "1.3.14",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "Aerial videos play again, Aerial behind the Home Screen, your own wallpaper from a USB stick, Family Friendly, Setup pairs with Vetro",
+ "notes": "Deutsch and Español, Home in APL TV, At Power-On, a picture for the last channel in the Top Shelf, Vetro on port 8000",
  "scripts": [
   "js/diag.js",
   "js/webos.js",
@@ -12,6 +12,7 @@
   "js/lang-tr.js",
   "js/lang-pt.js",
   "js/lang-de.js",
+  "js/lang-es.js",
   "js/i18n.js",
   "js/catalog.js",
   "js/webos-system.js",
