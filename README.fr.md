@@ -24,7 +24,7 @@ Créé par Knikt (Gero Corp.)
 - **Centre de contrôle**, **Recherche**, **Réglages** (avec les vrais réglages d'image de ta TV), **Sources** pour les entrées HDMI, des **profils** pour la famille, un **économiseur d'écran** avec les vues aériennes.
 - **Home ouvre APL Launcher**, deux fois Home pour le multi-apps, et la TV démarre dessus en une seconde environ.
 - **Un debloat intégré** : pubs, pistage et apps ou services inutiles enlevés. [Plus bas](#debloat-intégré).
-- **Se met à jour tout seul**, en **français et en anglais**.
+- **Se met à jour tout seul**, en **français, anglais, allemand, espagnol, portugais (Brésil), polonais, turc et malais**.
 
 | | | |
 |---|---|---|
@@ -147,7 +147,9 @@ Les nouveautés : [CHANGELOG.md](CHANGELOG.md).
 
 **Ça lance des apps Android sur Samsung ou LG ?** Non : Tizen et webOS ne peuvent pas les faire tourner, root ou pas.
 
-Les issues et les pull requests sont les bienvenues : [CONTRIBUTING.md](CONTRIBUTING.md). Merci à skjnldsv, exzos28, praneetchoudhary0-droid et BPHvZ pour les leurs.
+Les issues et les pull requests sont les bienvenues : [CONTRIBUTING.md](CONTRIBUTING.md). Merci à skjnldsv, exzos28, praneetchoudhary0-droid, BPHvZ et heeeedi pour les leurs.
+
+Pour tout ce qui est privé (presse, partenariats, licences), écris à [contact@aplsuite.com](mailto:contact@aplsuite.com).
 
 ## Soutenir APL Launcher
 

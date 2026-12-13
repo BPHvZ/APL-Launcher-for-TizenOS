@@ -24,7 +24,7 @@ Created by Knikt (Gero Corp.)
 - **Control Center**, **Search**, **Settings** (your TV's own picture settings included), **Sources** for the HDMI inputs, **profiles** for the household, an **aerial screen saver**.
 - **Home opens APL Launcher**, twice Home for the App Switcher, and the TV starts on it in about a second.
 - **A built-in debloat**: ads, tracking and useless apps or services removed. [More below](#debloat-built-in).
-- **Updates by itself**, in **English and French**.
+- **Updates by itself**, in **English, French, German, Spanish, Portuguese (Brazil), Polish, Turkish and Malay**.
 
 | | | |
 |---|---|---|
@@ -148,7 +148,9 @@ What changed: [CHANGELOG.md](CHANGELOG.md).
 
 **Can it play Android apps on Samsung or LG?** No: Tizen and webOS can't run them, root or not.
 
-Issues and pull requests are welcome: [CONTRIBUTING.md](CONTRIBUTING.md). Thanks to skjnldsv, exzos28, praneetchoudhary0-droid and BPHvZ for theirs.
+Issues and pull requests are welcome: [CONTRIBUTING.md](CONTRIBUTING.md). Thanks to skjnldsv, exzos28, praneetchoudhary0-droid, BPHvZ and heeeedi for theirs.
+
+For anything private (press, partnerships, licensing), write to [contact@aplsuite.com](mailto:contact@aplsuite.com).
 
 ## Support APL Launcher
 
