@@ -444,11 +444,33 @@ service.register("apltvHome", guard(function (message) {
     if (typeof p.on === "boolean") apltvHome = p.on;
     message.respond({ returnValue: true, on: apltvHome });
 }));
+/* At Power-On (the launcher's setting): a mark in the root folder, read by LG's Home page at the next start-up
+   ("homeKey" with start: true), long before the launcher has said anything */
+var START_APLTV = ROOT_DIR + "/START-apltv";
+service.register("startApp", guard(function (message) {
+    var p = message.payload || {};
+    try {
+        if (p.app === "apltv") fs.writeFileSync(START_APLTV, "");
+        else if (p.app === "launcher" && fs.existsSync(START_APLTV)) fs.unlinkSync(START_APLTV);
+    } catch (e) { message.respond({ returnValue: false, errorText: e.code || String(e) }); return; }
+    message.respond({ returnValue: true, app: fs.existsSync(START_APLTV) ? "apltv" : "launcher" });
+}));
 // Asked by LG's Home page (com.webos.app.home, ours on a rooted TV): only which way Home goes, nothing else
 service.register("homeKey", function (message) {
     var s = caller(message);
     if (!allowed(message) && s !== "com.webos.app.home" && s.indexOf("com.webos.app.home-") !== 0) {
         message.respond({ returnValue: false, errorText: "not allowed" });
+        return;
+    }
+    var p = message.payload || {}, start = false;
+    try { start = fs.existsSync(START_APLTV); } catch (e) {}
+    // start: the Home page's first opening at a start-up, which way it goes then
+    // once per start-up of the TV (/tmp goes with it): the Home page opened again later (the app manager restarted)
+    // doesn't open APL TV again
+    if (p.start) {
+        var mark = "/tmp/apl-start-app-done";
+        try { if (start && fs.existsSync(mark)) start = false; else if (start) fs.writeFileSync(mark, ""); } catch (e) { start = false; }
+        message.respond({ returnValue: true, to: start ? APLTV : "", back: APP });
         return;
     }
     message.respond({ returnValue: true, to: apltvHome && homeFrom === APLTV ? APLTV : "", back: APP });

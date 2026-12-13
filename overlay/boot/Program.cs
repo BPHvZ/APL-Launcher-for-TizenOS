@@ -21,10 +21,16 @@ namespace APL.Boot
     /// Launcher it loads about a second after power-on, in the background, Autorun Smart Hub being off
     /// so that a wake goes back to the last app instead of Samsung's home. The on-boot start (~1 min)
     /// stays as a fallback. Started later than the boot window (by hand, a crash restart), it does nothing.
+    ///
+    /// At Power-On = APL TV (the launcher's setting, kept by APL Overlay in the data folder: start-app): once the
+    /// launcher is there (loaded, so Home finds it warm), APL TV is opened over it, once. It is done when APL TV is in
+    /// front; the launcher coming back after that is the user's choice (Home), never pushed away again.
     /// </summary>
     internal class Program : ServiceApplication
     {
         private const string Launcher = "APLauncher.Home";
+        private const string Apltv = "APLTVMedia.TV";
+        private const int ApltvWaitTicks = 8;     // the launcher back 12 s after APL TV was asked: left as it is
         private const string FullscreenKey = "memory/appfw/current_fullscreen_appid";
         private const double BootWindowS = 300;   // older than this: not a start-up
         private const int EveryMs = 1500;
@@ -41,6 +47,8 @@ namespace APL.Boot
         private int launches, inFront, elsewhere;
         private string lastSeen = null;
         private int done;
+        private bool startApltv, apltvAsked;
+        private int sinceAsked;
 
         protected override void OnCreate()
         {
@@ -49,6 +57,8 @@ namespace APL.Boot
             Note("start, uptime " + up.ToString("F0") + " s");
             if (up > BootWindowS) { Finish("not a start-up"); return; }
             started = DateTime.UtcNow;
+            startApltv = ReadStartApp() == "apltv";
+            if (startApltv) Note("at power-on: APL TV");
             timer = new Timer(Tick, null, 0, EveryMs);
         }
 
@@ -60,6 +70,14 @@ namespace APL.Boot
                 string fg = Foreground();
                 if (fg != lastSeen) { Note("in front: " + (fg.Length > 0 ? fg : "(nothing)")); lastSeen = fg; }
 
+                if (startApltv)
+                {
+                    if (fg == Apltv) { Finish("APL TV is in front"); return; }
+                    if (apltvAsked && ++sinceAsked >= ApltvWaitTicks) { Finish("APL TV asked, " + (fg.Length > 0 ? fg : "nothing") + " in front: left as it is"); return; }
+                    // The launcher is there (warm behind APL TV from now on): APL TV over it, once
+                    if (fg == Launcher && !apltvAsked) { apltvAsked = true; OpenApltv(); return; }
+                    if (fg == Launcher) return;
+                }
                 if (fg == Launcher)
                 {
                     elsewhere = 0;
@@ -88,6 +106,27 @@ namespace APL.Boot
                 }
             }
             catch (Exception ex) { Note("tick: " + ex.Message); }
+        }
+
+        private void OpenApltv()
+        {
+            try
+            {
+                Note("opening APL TV");
+                AppControl.SendLaunchRequest(new AppControl { Operation = AppControlOperations.Default, ApplicationId = Apltv });
+            }
+            catch (Exception ex) { Note("APL TV: " + ex.Message + ", the launcher stays"); startApltv = false; }
+        }
+
+        /// <summary>At Power-On, as APL Overlay last saved it: "apltv" or "launcher" (the default, also without the file).</summary>
+        private static string ReadStartApp()
+        {
+            try
+            {
+                string file = Path.Combine(Current.DirectoryInfo.Data, "start-app");
+                return File.Exists(file) ? File.ReadAllText(file).Trim() : "launcher";
+            }
+            catch (Exception) { return "launcher"; }
         }
 
         /// <summary>What the screen shows by itself after a start-up, before any app is chosen.</summary>

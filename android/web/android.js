@@ -680,8 +680,9 @@
         B.setNativePref("homeReturn", sys.pref("homeReturn") ? "1" : "0");
         B.setNativePref("catchHome", sys.pref("catchHome") ? "1" : "0");
         B.setNativePref("apltvHome", sys.pref("apltvHome") !== false ? "1" : "0");
+        B.setNativePref("startApp", sys.pref("startApp") === "apltv" ? "apltv" : "launcher");
     }
-    ["pauseKey", "idleClose", "homeReturn", "catchHome", "apltvHome"].forEach(function (k) { sys.onPref(k, syncNative); });
+    ["pauseKey", "idleClose", "homeReturn", "catchHome", "apltvHome", "startApp"].forEach(function (k) { sys.onPref(k, syncNative); });
     syncNative();
 
     /* ---------- the apps ---------- */

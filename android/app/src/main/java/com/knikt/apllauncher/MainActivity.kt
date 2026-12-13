@@ -8,6 +8,10 @@ import android.content.IntentFilter
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.util.Log
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.inputmethod.InputMethodManager
@@ -26,6 +30,7 @@ class MainActivity : Activity(), Bridge.Host {
         const val EXTRA_ACTION = "apl_action"
         const val EXTRA_HOME = "apl_home"          // Home pressed (APL Launcher Home Button), where Android keeps its own launcher on it
         const val REQUEST_HOME = 7
+        const val APLTV = "com.knikt.apltv"        // At Power-On (startAppAtPowerOn)
         const val REQUEST_LISTINGS = 8         // READ_TV_LISTINGS: the apps' Watch Next row (WatchNext.kt)
         @Volatile var current: MainActivity? = null
         @Volatile var resumed = false
@@ -82,6 +87,26 @@ class MainActivity : Activity(), Bridge.Host {
         setContentView(root)
         w.requestFocus()
         watchPackages()
+        startAppAtPowerOn()
+    }
+
+    /* At Power-On = APL TV (the launcher's setting, android.js syncNative): the first start of the launcher in the first
+       minutes after the device started opens APL TV over it, once per start of the device (its start time, rounded,
+       kept). The launcher stays loaded behind it, so Home finds it warm. */
+    private fun startAppAtPowerOn() {
+        val p = Bridge.prefs(this)
+        if (p.getString("startApp", "") != "apltv") return
+        val up = SystemClock.elapsedRealtime()
+        if (up > 5 * 60_000L) return
+        val boot = System.currentTimeMillis() - up
+        if (Math.abs(boot - p.getLong("startAppBoot", 0L)) < 2 * 60_000L) return
+        p.edit().putLong("startAppBoot", boot).apply()
+        val pm = packageManager
+        val i = pm.getLeanbackLaunchIntentForPackage(APLTV) ?: pm.getLaunchIntentForPackage(APLTV) ?: return
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        Handler(Looper.getMainLooper()).postDelayed({
+            try { startActivity(i) } catch (e: Exception) { Log.w(Web.TAG, "APL TV at power-on: $e") }
+        }, 1500)
     }
 
     /* The page, once started, takes what it was opened for (the Control Center over an app asked for Settings…). */

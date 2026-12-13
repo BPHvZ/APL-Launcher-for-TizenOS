@@ -458,6 +458,8 @@ window.APL_LANG_FR = {
     "Theme, Top Shelf, visual effects.": "Thème, Top Shelf, effets visuels.",
     "Remote and Devices": "Télécommande et appareils",
     "Play/Pause Button": "Touche lecture/pause",
+    "At Power-On": "À l'allumage",
+    "What the screen shows when it is turned on (not after standby): APL Launcher, or APL TV with the launcher already loaded behind it. Needs Start on APL Launcher (Samsung, LG) or APL Launcher as the Home app (Android).": "Ce que l'écran montre à l'allumage (pas après la veille) : APL Launcher, ou APL TV avec le launcher déjà chargé derrière. Demande Démarrer sur APL Launcher (Samsung, LG) ou APL Launcher comme app d'accueil (Android).",
     "Home in APL TV": "Home dans APL TV",
     "APL TV's Home first": "D'abord l'accueil d'APL TV",
     "Home in APL TV: first back to APL TV's Home page, the video going on in the corner; Home there opens APL Launcher. Home twice still shows the open apps.": "Dans APL TV, Home revient d'abord à l'accueil d'APL TV, la vidéo continuant dans un coin ; Home sur cet accueil ouvre APL Launcher. Deux fois Home montre toujours les apps ouvertes.",

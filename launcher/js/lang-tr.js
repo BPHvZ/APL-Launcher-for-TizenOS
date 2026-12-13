@@ -449,6 +449,8 @@ window.APL_LANG_TR = {
     "Theme, Top Shelf, visual effects.": "Tema, Üst Raf, görsel efektler.",
     "Remote and Devices": "Kumanda ve aygıtlar",
     "Play/Pause Button": "Oynat/Duraklat düğmesi",
+    "At Power-On": "Açılışta",
+    "What the screen shows when it is turned on (not after standby): APL Launcher, or APL TV with the launcher already loaded behind it. Needs Start on APL Launcher (Samsung, LG) or APL Launcher as the Home app (Android).": "Ekran açıldığında ne gösterir (bekleme modundan sonra değil): APL Launcher veya arkada launcher hazır bekleyen APL TV. APL Launcher ile Başlat (Samsung, LG) ya da ana ekran uygulaması olarak APL Launcher (Android) gerekir.",
     "Home in APL TV": "APL TV'de Home",
     "APL TV's Home first": "Önce APL TV ana sayfası",
     "Home in APL TV: first back to APL TV's Home page, the video going on in the corner; Home there opens APL Launcher. Home twice still shows the open apps.": "APL TV'deyken Home önce APL TV ana sayfasına döner, video köşede oynamaya devam eder; bu sayfada Home APL Launcher'ı açar. İki kez Home yine açık uygulamaları gösterir.",

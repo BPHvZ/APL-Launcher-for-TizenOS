@@ -32,8 +32,8 @@
         var rootedHere = P.rooted && ((item.type === "action" && item.label === t("Free Up Memory")) || (item.type === "toggle" && item.key === "idleClose"));
         if (rootedHere) return false;
         if (item.vetro === true) return true;
-        // Home in APL TV: LG's Home goes to the launcher's Home page only on a rooted TV (webos/root/home)
-        if (item.type === "choice" && item.key === "apltvHome") return !P.rooted;
+        // Home in APL TV and At Power-On: LG's Home is the launcher's Home page only on a rooted TV (webos/root/home)
+        if (item.type === "choice" && (item.key === "apltvHome" || item.key === "startApp")) return !P.rooted;
         if (SAMSUNG_TYPES[item.type] && !(P.rooted && ROOT_ROWS[item.type + ":" + (item.id || "")])) return true;
         if ((item.type === "toggle" || item.type === "choice") && SAMSUNG_PREFS[item.key]) return true;
         if (item.type === "hide" && item.id === "apl.samsunghome") return true;

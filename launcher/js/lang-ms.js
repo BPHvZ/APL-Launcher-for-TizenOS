@@ -394,6 +394,8 @@ window.APL_LANG_MS = {
     "Theme, Top Shelf, visual effects.": "Tema, Top Shelf, kesan visual.",
     "Remote and Devices": "Alat Kawalan dan Peranti",
     "Play/Pause Button": "Butang Main/Jeda",
+    "At Power-On": "Semasa Dihidupkan",
+    "What the screen shows when it is turned on (not after standby): APL Launcher, or APL TV with the launcher already loaded behind it. Needs Start on APL Launcher (Samsung, LG) or APL Launcher as the Home app (Android).": "Apa yang ditunjukkan skrin semasa dihidupkan (bukan selepas tunggu sedia): APL Launcher, atau APL TV dengan pelancar sudah dimuatkan di belakangnya. Perlukan Mula pada APL Launcher (Samsung, LG) atau APL Launcher sebagai apl Laman Utama (Android).",
     "Home in APL TV": "Home dalam APL TV",
     "APL TV's Home first": "Laman Utama APL TV dahulu",
     "Home in APL TV: first back to APL TV's Home page, the video going on in the corner; Home there opens APL Launcher. Home twice still shows the open apps.": "Dalam APL TV, Home kembali dahulu ke Laman Utama APL TV dan video terus dimainkan di penjuru; Home di laman itu membuka APL Launcher. Home dua kali masih menunjukkan apl yang dibuka.",

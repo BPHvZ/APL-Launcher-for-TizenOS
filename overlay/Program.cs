@@ -159,6 +159,8 @@ namespace APL
             if (!string.IsNullOrEmpty(pause)) pauseInApps = pause == "playpause";
             string apltv = Extra(e, "apl_apltv_home");
             if (!string.IsNullOrEmpty(apltv)) apltvHome = apltv == "1";
+            string startApp = Extra(e, "apl_start_app");
+            if (!string.IsNullOrEmpty(startApp)) SaveStartApp(startApp);
             string lang = Extra(e, "apl_lang");
             // A new language renames the Echo's own plugs (Screen, Home…): forgetting the list starts them again below
             if (!string.IsNullOrEmpty(lang) && Text.SetLanguage(lang)) alexaList = null;
@@ -378,6 +380,21 @@ namespace APL
             else if (press == Press.Double) { await LeaveInput(key); if (launcherFront) await LauncherKey(Green); else OpenLauncher("switcher"); }
             else if (!onHome && apltvHome && key.Foreground == Apltv && ToApltvHome()) return;
             else if (!onHome) { await LeaveInput(key); OpenLauncher(); }
+        }
+
+        /// <summary>
+        /// At Power-On (the launcher's setting): kept in the package's data folder, where APL Boot reads it at the next
+        /// start-up (overlay/boot/Program.cs). "apltv" or "launcher".
+        /// </summary>
+        private static void SaveStartApp(string value)
+        {
+            try
+            {
+                string file = System.IO.Path.Combine(Current.DirectoryInfo.Data, "start-app");
+                string now = File.Exists(file) ? File.ReadAllText(file).Trim() : "";
+                if (now != value) { File.WriteAllText(file, value == "apltv" ? "apltv" : "launcher"); Note("at power-on: " + value); }
+            }
+            catch (Exception ex) { Note("start-app: " + ex.Message); }
         }
 
         /// <summary>
