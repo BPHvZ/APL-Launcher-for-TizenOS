@@ -345,6 +345,93 @@
         };
         for (var t in addTr) if (Object.prototype.hasOwnProperty.call(addTr, t) && !Object.prototype.hasOwnProperty.call(TR, t)) TR[t] = addTr[t];
     }
+    /* ---------- German for what only Android says (the same texts as the French above) ---------- */
+    var DE = global.APL_LANG_DE;
+    if (DE) {
+        var addDe = {
+            "This needs root on Android.": "Dafür braucht Android Root.",
+            "Turn on APL Launcher Home Button first (Settings › Android TV).": "Schalte zuerst APL Launcher Home Button ein (Einstellungen › Android TV).",
+            "Install APL Launcher Home Button first (Settings › Android TV).": "Installier zuerst APL Launcher Home Button (Einstellungen › Android TV).",
+            "Get APL Launcher Home Button": "APL Launcher Home Button holen",
+            "Not installed": "Nicht installiert",
+            "Home, holding Home and ⏯ over every app need a small second app, APL Launcher Home Button. It is separate because Google Play Protect blocks any app installed outside the Play Store that uses Accessibility.": "Home sowie Home und ⏯ gedrückt halten über jeder App brauchen eine kleine zweite App, APL Launcher Home Button. Sie ist getrennt, weil Google Play Protect jede außerhalb des Play Stores installierte App blockiert, die Bedienungshilfen nutzt.",
+            "To install it: in the Play Store, open your profile › Settings › Play Protect and turn off “Scan apps with Play Protect”. Open the address below in Downloader and install it, then turn Play Protect back on. From a PC: adb install. Then turn it on in Accessibility.": "Zum Installieren: Öffne im Play Store dein Profil › Einstellungen › Play Protect und schalte „Apps mit Play Protect prüfen“ aus. Öffne die Adresse unten in Downloader und installier die App, schalte Play Protect danach wieder ein. Am PC: adb install. Schalte sie dann in den Bedienungshilfen ein.",
+            "Open Downloader": "Downloader öffnen",
+            "Downloader code": "Downloader-Code",
+            "The Control Center over the app in front needs “draw over other apps”. Without it, holding Home opens the launcher with its Control Center. From a PC: adb shell appops set com.knikt.apllauncher SYSTEM_ALERT_WINDOW allow": "Das Kontrollzentrum über der App im Vordergrund braucht „Über anderen Apps einblenden“. Ohne diese Berechtigung öffnet Home gedrückt halten den Launcher mit seinem Kontrollzentrum. Am PC: adb shell appops set com.knikt.apllauncher SYSTEM_ALERT_WINDOW allow",
+            "Allow Over Other Apps": "Über anderen Apps erlauben",
+            "Not allowed": "Nicht erlaubt",
+            "This device has no HDMI inputs.": "Dieses Gerät hat keine HDMI-Eingänge.",
+            "This TV has no {port} input.": "Dieser Fernseher hat keinen Eingang {port}.",
+            "Android couldn't open {port}.": "Android konnte {port} nicht öffnen.",
+            "Not used on Android": "Unter Android nicht genutzt",
+            "Android TV": "Android TV",
+            "Google TV": "Google TV",
+            "Home App": "Home-App",
+            "Make APL Launcher the Home App": "APL Launcher zur Home-App machen",
+            "The app Home on the remote opens, and the one the device starts on.": "Die App, die Home auf der Fernbedienung öffnet und mit der das Gerät startet.",
+            "Android asks which app to use: choose APL Launcher. If nothing opens, docs/android.md has the adb command.": "Android fragt, welche App verwendet werden soll: Wähl APL Launcher. Öffnet sich nichts, steht der adb-Befehl in docs/android.md.",
+            "APL Launcher is already the Home app.": "APL Launcher ist schon die Home-App.",
+            "This device has no setting for it: see docs/android.md (adb).": "Dieses Gerät hat dafür keine Einstellung: siehe docs/android.md (adb).",
+            "Turn On the Remote Buttons": "Fernbedienungstasten einschalten",
+            "In Accessibility, choose APL Launcher Home Button and turn it on. Then Home opens APL Launcher, holding Home or ⏯ opens the Control Center over any app, and Sleep and the Sleep Timer work.": "Wähl in den Bedienungshilfen APL Launcher Home Button und schalte es ein. Dann öffnet Home den APL Launcher, Home oder ⏯ gedrückt halten öffnet das Kontrollzentrum über jeder App, und Ruhezustand und Einschlaftimer funktionieren.",
+            "Home Button": "Home-Taste",
+            "Android TV and Google TV keep their own launcher on the Home button, even once APL Launcher is chosen. APL Launcher: the remote buttons (Accessibility) take it and open APL Launcher.": "Android TV und Google TV behalten auf der Home-Taste ihren eigenen Launcher, auch wenn APL Launcher gewählt ist. APL Launcher: Die Fernbedienungstasten (Bedienungshilfen) übernehmen sie und öffnen APL Launcher.",
+            "Android chose APL Launcher, but this device keeps its own launcher on Home: turn on the remote buttons below.": "Android hat APL Launcher gewählt, aber dieses Gerät behält auf Home seinen eigenen Launcher: Schalte unten die Fernbedienungstasten ein.",
+            "Over Apps": "Über Apps",
+            "Root": "Root",
+            "Not needed": "Nicht nötig",
+            "Found, not used": "Gefunden, nicht genutzt",
+            "APL Launcher works without root. With root, a later version could close every app and reach deeper settings.": "APL Launcher funktioniert ohne Root. Mit Root könnte eine spätere Version alle Apps schließen und tiefere Einstellungen erreichen.",
+            "Setup guide: github.com/Knikt/APL-Launcher, docs/android.md.": "Einrichtungsanleitung: github.com/Knikt/APL-Launcher, docs/android.md.",
+            "Home app, remote buttons, the Control Center over apps.": "Home-App, Fernbedienungstasten, das Kontrollzentrum über Apps.",
+            "Android Settings": "Android-Einstellungen",
+            "Android's own settings: Wi-Fi, picture, sound, date, language, accounts, apps, reset.": "Die eigenen Einstellungen von Android: WLAN, Bild, Ton, Datum, Sprache, Konten, Apps, Zurücksetzen.",
+            "Picture Settings": "Bildeinstellungen",
+            "The device's picture settings, in Android.": "Die Bildeinstellungen des Geräts, in Android.",
+            "Sound Settings": "Toneinstellungen",
+            "Sound output, surround and the device's sound settings, in Android.": "Tonausgabe, Surround und die Toneinstellungen des Geräts, in Android.",
+            "Remotes and Accessories": "Fernbedienungen und Zubehör",
+            "Bluetooth headphones, speakers, game controllers and remotes, in Android.": "Bluetooth-Kopfhörer, Lautsprecher, Gamecontroller und Fernbedienungen, in Android.",
+            "Network Settings": "Netzwerkeinstellungen",
+            "Wi-Fi and Ethernet, in Android.": "WLAN und Ethernet, in Android.",
+            "Manage Apps": "Apps verwalten",
+            "Storage, permissions, force stop, in Android.": "Speicher, Berechtigungen, Beenden erzwingen, in Android.",
+            "An app left in the background for more than 10 minutes is closed by Android (through the remote buttons, Accessibility). The app in front, music playing in the background and the launcher are never closed.": "Eine App, die länger als 10 Minuten im Hintergrund bleibt, wird von Android geschlossen (über die Fernbedienungstasten, Bedienungshilfen). Die App im Vordergrund, Musik im Hintergrund und der Launcher werden nie geschlossen.",
+            "Asks Android to close the apps left in the background. They reopen normally, but start over from the beginning.": "Bittet Android, die Apps im Hintergrund zu schließen. Sie öffnen sich normal wieder, beginnen aber von vorn.",
+            "When an app closes, or the device starts, APL Launcher instead of the device's own home screen. Needs the remote buttons (Accessibility).": "Wenn eine App schließt oder das Gerät startet, erscheint APL Launcher statt des eigenen Home-Bildschirms des Geräts. Braucht die Fernbedienungstasten (Bedienungshilfen).",
+            "About This Device": "Über dieses Gerät",
+            "Android Version": "Android-Version",
+            "Updates come with a new APK, from the GitHub releases.": "Updates kommen mit einer neuen APK, aus den GitHub-Releases.",
+            "{mb} MB freed": "{mb} MB freigegeben",
+            "Nothing to free: the apps in the background were already closed.": "Nichts freizugeben: Die Apps im Hintergrund waren schon geschlossen.",
+            "Opens the device's own home screen ({name}). Press Home to come back.": "Öffnet den eigenen Home-Bildschirm des Geräts ({name}). Drück Home, um zurückzukommen.",
+            "Home Screen of the device": "Home-Bildschirm des Geräts",
+            "Ethernet": "Ethernet",
+            "Up Next": "Als Nächstes",
+            "Continue Watching from the apps that fill Android TV's Play Next row (Nuvio, YouTube, Plex…), as cards over the Top Shelf. Android asks once to let APL Launcher read it.": "„Weiterschauen“ aus den Apps, die die Zeile „Als Nächstes“ von Android TV füllen (Nuvio, YouTube, Plex …), als Karten über dem Top Shelf. Android fragt einmal, ob APL Launcher sie lesen darf.",
+            "Make APL Launcher Your Home Screen?": "APL Launcher zu deinem Home-Bildschirm machen?",
+            "So that the remote's Home button and the device's start-up open APL Launcher. Android then asks which app to use: choose APL Launcher, then Set as default.": "Damit die Home-Taste der Fernbedienung und der Start des Geräts APL Launcher öffnen. Android fragt dann, welche App verwendet werden soll: Wähl APL Launcher und dann „Als Standard festlegen“.",
+            "Continue": "Weiter",
+            "One More Step: the Remote Buttons": "Noch ein Schritt: die Fernbedienungstasten",
+            "This device keeps its own home screen on the Home button, even once APL Launcher is chosen. In Accessibility, choose APL Launcher Home Button and turn it on: Home then opens APL Launcher, and holding Home opens the Control Center over any app. Android then shows its usual warning about accessibility services: the module only sees the remote's buttons and which app is in front, and sends nothing anywhere.": "Dieses Gerät behält auf der Home-Taste seinen eigenen Home-Bildschirm, auch wenn APL Launcher gewählt ist. Wähl in den Bedienungshilfen APL Launcher Home Button und schalte es ein: Dann öffnet Home APL Launcher, und Home gedrückt halten öffnet das Kontrollzentrum über jeder App. Android zeigt dann seine übliche Warnung zu Bedienungshilfen: Das Modul sieht nur die Tasten der Fernbedienung und welche App im Vordergrund ist, und sendet nichts irgendwohin.",
+            "Open Accessibility": "Bedienungshilfen öffnen",
+            "All set: Home now opens APL Launcher.": "Alles bereit: Home öffnet jetzt APL Launcher.",
+            "Not yet: in Accessibility, choose APL Launcher Home Button and turn it on. Settings › Android TV has it too.": "Noch nicht: Wähl in den Bedienungshilfen APL Launcher Home Button und schalte es ein. Auch unter Einstellungen › Android TV zu finden.",
+            "Type the key, then OK. The Google TV app on your phone can type it too. Back to cancel.": "Gib den Schlüssel ein, dann OK. Auch die Google-TV-App auf deinem Handy kann ihn eingeben. „Zurück“ bricht ab.",
+            "Saved: the Top Shelf uses it now.": "Gespeichert: Das Top Shelf nutzt ihn jetzt.",
+            "This doesn't look like a key.": "Das sieht nicht nach einem Schlüssel aus.",
+            "TMDB refused this key: check it on themoviedb.org.": "TMDB hat diesen Schlüssel abgelehnt: Prüf ihn auf themoviedb.org.",
+            "Films and series in What's Popular. Free on themoviedb.org › Settings › API (API Key). OK to type it.": "Filme und Serien in „Was gerade beliebt ist“. Kostenlos auf themoviedb.org › Settings › API (API Key). Mit OK eingeben.",
+            "Optional: trending videos in YouTube's Top Shelf (YouTube Data API v3, console.cloud.google.com). OK to type it.": "Optional: Trendvideos im Top Shelf von YouTube (YouTube Data API v3, console.cloud.google.com). Mit OK eingeben.",
+            "Optional: HD backgrounds for movies and shows (fanart.tv › your profile › API Key). OK to type it.": "Optional: HD-Hintergründe für Filme und Serien (fanart.tv › dein Profil › API Key). Mit OK eingeben.",
+            "The keys are kept on this device. Type them here, or APL Launcher Setup sends them from the PC.": "Die Schlüssel bleiben auf diesem Gerät. Gib sie hier ein, oder APL Launcher Setup schickt sie vom PC.",
+            "Remove the Typed Keys": "Eingegebene Schlüssel entfernen",
+            "The Top Shelf goes back to the keys in the app, if it has any.": "Das Top Shelf verwendet wieder die Schlüssel der App, falls sie welche hat.",
+            "Keys removed.": "Schlüssel entfernt."
+        };
+        for (var td in addDe) if (Object.prototype.hasOwnProperty.call(addDe, td) && !Object.prototype.hasOwnProperty.call(DE, td)) DE[td] = addDe[td];
+    }
     var T = APL.t;
 
     /* ---------- the API keys ----------
@@ -478,7 +565,7 @@
         var d = screen();
         return Promise.resolve(d.panel && d.ui && d.panel !== d.ui ? T("{panel} (interface {ui})", { panel: d.panel, ui: d.ui }) : (d.panel || d.ui || "—"));
     };
-    function gb(bytes) { var n = (bytes / 1e9).toFixed(1); return T("{n} GB", { n: APL.lang === "fr" || APL.lang === "pl" || APL.lang === "tr" || APL.lang === "pt" ? n.replace(".", ",") : n }); }
+    function gb(bytes) { var n = (bytes / 1e9).toFixed(1); return T("{n} GB", { n: APL.lang === "fr" || APL.lang === "pl" || APL.lang === "tr" || APL.lang === "pt" || APL.lang === "de" ? n.replace(".", ",") : n }); }
     sys.storage = function () {
         var s = json(B.storage(), {});
         return Promise.resolve(s.total ? T("{free} free of {total}", { free: gb(s.free), total: gb(s.total) }) : "—");
