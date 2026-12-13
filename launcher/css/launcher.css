@@ -1267,6 +1267,10 @@ html, body {
 .wdg__card--channel .wdg__pic { box-sizing: border-box; padding: 54px 150px 130px; background-origin: content-box; background-size: contain; background-position: center; }
 .wdg__mark { font-size: 96px; font-weight: 700; letter-spacing: -2px; color: #fff; text-align: center; line-height: 1.05; }
 .sw__widgets .wdg__card--channel .wdg__pic { padding: 22px 60px 54px; }
+/* A picture of what is on now, not just the channel's logo: fills the card like the other cards' artwork,
+   the logo (wdg__logo) on top of it, the way a titled picture already works above. */
+.wdg__card--channel.is-art .wdg__pic { padding: 0; background-origin: border-box; background-size: cover; }
+.sw__widgets .wdg__card--channel.is-art .wdg__pic { padding: 0; }
 .sw__widgets .wdg__mark { font-size: 38px; letter-spacing: 0; }
 /* The same room under the text on every card, bar or not: the texts of two cards stay on one line */
 .wdg__txt { position: absolute; left: 0; right: 0; bottom: 0; padding: 90px 30px 34px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.8) 62%); }

@@ -428,7 +428,10 @@
                 var cards = [];
                 if (a) cards.push({ kind: "video", label: APL.t("Continue Watching"), title: String(c.title), image: a.image, images: a.images, titled: !!a.titled, logo: a.logo || "",
                                     sub: String(c.sub || ""), progress: c.progress > 0 ? Math.min(1, Number(c.progress)) : undefined, launch: pick(c.data, "resume") });
-                if (last && last.name) cards.push({ kind: "channel", label: APL.t("Last Channel"), title: String(last.name), image: safeUrl(last.logo),
+                // The picture of what is on now (APL TV's Favorite Channels row shows the same one), the small
+                // logo on top of it, like the other cards' artwork and titled picture; the logo alone, stretched
+                // over the whole card, is what showed before there was a picture to use.
+                if (last && last.name) cards.push({ kind: "channel", label: APL.t("Last Channel"), title: String(last.name), image: safeUrl(last.image), logo: safeUrl(last.logo),
                                                     sub: String(last.now || ""), progress: last.progress > 0 ? Math.min(1, Number(last.progress)) : undefined, launch: pick(last.data, "channel") });
                 return cards;
             });
@@ -561,6 +564,9 @@
                 pic.style.backgroundImage = "url('" + sized[i].replace(/'/g, "%27") + "')";
                 // The title is already on the picture: it isn't written a second time
                 if (c.titled && images[i] === c.image) card.classList.add("is-titled");
+                // A channel with a real picture of what is on now (not just its logo, stretched, in the middle
+                // of the usual plain card): fills the card like the other cards' artwork does.
+                if (c.kind === "channel") card.classList.add("is-art");
             };
             probe.onerror = function () { next(i + 1); };
             probe.src = sized[i];
