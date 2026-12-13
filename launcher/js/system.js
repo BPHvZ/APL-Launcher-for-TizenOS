@@ -74,7 +74,7 @@
         pauseKey: "controlcenter",  // ⏯ in an app: "controlcenter" | "playpause", the app's own (overlay/Program.cs)
         startApp: "launcher",       // at power-on: "launcher" | "apltv" (APL Boot on Samsung, LG's Home page, MainActivity on Android)
         apltvHome: true,            // Home in APL TV: APL TV's Home page first, then the launcher (overlay/Program.cs, KeyService.kt, LG's Home page)
-        language: "auto"            // "auto" (screen language) | "en" | "fr" | "ms" | "pl" | "tr" | "pt" | "de": read at start-up by i18n.js
+        language: "auto"            // "auto" (screen language) | "en" | "fr" | "ms" | "pl" | "tr" | "pt" | "de" | "es": read at start-up by i18n.js
     };
     /* OLED panels, told by the model the screen reports: the S8x / S9x TVs from 2022 on, whatever the
        region letters (QE55S95BATXXU, QN65S90FAEXZA, KQ65SD95AFXKR…), and the Odyssey OLED monitors with
@@ -534,7 +534,7 @@
         });
     }
 
-    function gb(bytes) { var n = (bytes / 1e9).toFixed(1); return APL.t("{n} GB", { n: APL.lang === "fr" || APL.lang === "pl" || APL.lang === "tr" || APL.lang === "pt" || APL.lang === "de" ? n.replace(".", ",") : n }); }
+    function gb(bytes) { var n = (bytes / 1e9).toFixed(1); return APL.t("{n} GB", { n: APL.lang === "fr" || APL.lang === "pl" || APL.lang === "tr" || APL.lang === "pt" || APL.lang === "de" || APL.lang === "es" ? n.replace(".", ",") : n }); }
     function storage() {
         return new Promise(function (resolve) {
             if (PREVIEW) return resolve(APL.t("4.1 GB free of 8.0 GB (preview)"));
