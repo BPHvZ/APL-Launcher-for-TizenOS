@@ -18,6 +18,8 @@
     <!-- The launcher, the device's other launchers, and the apps that can come to the front (the App Switcher's list) -->
     <queries>
         <package android:name="com.knikt.apllauncher" />
+        <!-- APL TV: Home in it goes to its own Home page first (KeyService.kt, Link.apltvHome) -->
+        <package android:name="com.knikt.apltv" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LEANBACK_LAUNCHER" />

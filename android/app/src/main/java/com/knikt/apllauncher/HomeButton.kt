@@ -89,7 +89,7 @@ class HomeButtonProvider : ContentProvider() {
                 val p = Bridge.prefs(ctx)
                 out.putBoolean("resumed", MainActivity.resumed)
                 out.putBoolean("overlay", Overlay.isShown())
-                for (k in listOf("catchHome", "pauseKey", "homeReturn", "idleClose")) out.putString(k, p.getString(k, "") ?: "")
+                for (k in listOf("catchHome", "pauseKey", "homeReturn", "idleClose", "apltvHome")) out.putString(k, p.getString(k, "") ?: "")
             }
             "front" -> if (arg != null) HomeButton.noteFront(ctx, arg, extras?.getBoolean("home") == true)
             // Home held with the launcher in front: its own Control Center (red key)

@@ -72,6 +72,7 @@
         homeAppSaved: null,         // { home, autostart } before "Start on APL Launcher", put back when it is turned off
         idleClose: true,            // an app left in the background for 10 min is closed (overlay/IdleApps.cs)
         pauseKey: "controlcenter",  // ⏯ in an app: "controlcenter" | "playpause", the app's own (overlay/Program.cs)
+        apltvHome: true,            // Home in APL TV: APL TV's Home page first, then the launcher (overlay/Program.cs, KeyService.kt, LG's Home page)
         language: "auto"            // "auto" (screen language) | "en" | "fr" | "ms" | "pl" | "tr" | "pt" | "de": read at start-up by i18n.js
     };
     /* OLED panels, told by the model the screen reports: the S8x / S9x TVs from 2022 on, whatever the

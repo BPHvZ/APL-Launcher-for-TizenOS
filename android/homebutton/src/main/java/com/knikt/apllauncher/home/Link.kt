@@ -33,6 +33,7 @@ object Link {
         val homeReturn = (b?.getString("homeReturn") ?: "") != "0"
         val idleClose = (b?.getString("idleClose") ?: "") != "0"
         val playPause = b?.getString("pauseKey") == "playpause"
+        val apltvHome = (b?.getString("apltvHome") ?: "") != "0"     // Home in APL TV: its own Home page first
     }
     fun state(ctx: Context) = State(call(ctx, "state"))
 
@@ -48,6 +49,17 @@ object Link {
         if (home) i.putExtra(EXTRA_HOME, true)
         if (action != null) i.putExtra(EXTRA_ACTION, action)
         return try { ctx.startActivity(i); true } catch (e: Exception) { Log.w(TAG, "launcher: $e"); false }
+    }
+
+    /* Home with APL TV in front: APL TV goes to its own Home page (tab=homekey, read by its page, js/app.js), and from
+       there at rest back to the launcher by itself. false when APL TV can't be reached: the launcher instead. */
+    const val APLTV = "com.knikt.apltv"
+    fun apltvHome(ctx: Context): Boolean {
+        val pm = ctx.packageManager
+        val i = (pm.getLeanbackLaunchIntentForPackage(APLTV) ?: pm.getLaunchIntentForPackage(APLTV) ?: return false)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+            .putExtra("tab", "homekey")
+        return try { ctx.startActivity(i); true } catch (e: Exception) { Log.w(TAG, "APL TV: $e"); false }
     }
 
     /* The device's other launchers (Google TV's, Android TV's), not APL Launcher */

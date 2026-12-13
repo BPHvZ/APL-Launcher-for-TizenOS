@@ -403,6 +403,9 @@
         // Close Unused Apps: the launcher's service closes them (rooted TV); this setting turns it on or off there
         P.onRoot(function (on) { if (on) P.service("idle", { on: sys.pref("idleClose") !== false }).catch(function () {}); });
         sys.onPref("idleClose", function (v) { if (P.rooted) P.service("idle", { on: !!v }).catch(function () {}); });
+        // Home in APL TV: LG's Home page asks the service which way Home goes (rooted TV, webos/root/home)
+        P.onRoot(function (on) { if (on) P.service("apltvHome", { on: sys.pref("apltvHome") !== false }).catch(function () {}); });
+        sys.onPref("apltvHome", function (v) { if (P.rooted) P.service("apltvHome", { on: v !== false }).catch(function () {}); });
         sys.platform = "webos";
         sys.audio = audio;
         sys.network = network;

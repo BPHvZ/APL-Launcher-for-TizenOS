@@ -5,7 +5,10 @@
 <title>Home</title>
 <!-- LG's Home on a rooted TV, mounted in RAM by apl-home.sh: opens APL Launcher at once, and again at
      each press of Home (the app manager sends Home a relaunch). Transparent: nothing of it shows. If APL
-     Launcher can't be opened, it says so and opens LG's Settings. -->
+     Launcher can't be opened, it says so and opens LG's Settings.
+     Home in APL TV (the launcher's setting): Home pressed in APL TV goes to APL TV's own Home page first (the
+     launcher's service says which app Home came from, "homeKey"); APL TV opens the launcher itself from there.
+     A second press right after: the launcher's App Switcher, as Home twice everywhere else. -->
 <style>
 html, body { margin: 0; height: 100%; background: transparent; }
 #msg { display: none; position: absolute; left: 0; right: 0; top: 45%; text-align: center;
@@ -17,7 +20,8 @@ html, body { margin: 0; height: 100%; background: transparent; }
 <script>
 (function () {
     "use strict";
-    var APP = "com.knikt.apllauncher", live = [];
+    var APP = "com.knikt.apllauncher", APLTV = "com.knikt.apltv", SVC = "luna://com.knikt.apllauncher.service/", live = [];
+    var apltvAt = 0;
     function call(uri, params, done) {
         var b = new window.PalmServiceBridge();
         live.push(b);
@@ -28,16 +32,34 @@ html, body { margin: 0; height: 100%; background: transparent; }
         };
         b.call(uri, JSON.stringify(params || {}));
     }
-    function open() {
-        call("luna://com.webos.applicationManager/launch", { id: APP }, function (m) {
+    function open(params) {
+        var req = { id: APP };
+        if (params) req.params = params;
+        call("luna://com.webos.applicationManager/launch", req, function (m) {
             if (m.returnValue !== false) return;
             document.getElementById("msg").style.display = "block";
             document.body.style.background = "#000";
             call("luna://com.webos.applicationManager/launch", { id: "com.palm.app.settings" });
         });
     }
+    /* A press of Home: APL TV's own Home page when Home came from APL TV (and the setting is on), else the launcher.
+       The service is asked for 600 ms at most: without an answer, the launcher as before. */
+    function pressed() {
+        if (Date.now() - apltvAt < 800) { apltvAt = 0; open({ apl_action: "switcher" }); return; }
+        var done = false;
+        var late = setTimeout(function () { if (!done) { done = true; open(); } }, 600);
+        call(SVC + "homeKey", {}, function (m) {
+            if (done) return;
+            done = true; clearTimeout(late);
+            if (!m || m.returnValue === false || m.to !== APLTV) { open(); return; }
+            apltvAt = Date.now();
+            // at: each press its own parameters (APL TV reads the same parameters once only)
+            call("luna://com.webos.applicationManager/launch", { id: APLTV, params: { tab: "homekey", back: m.back || APP, at: String(Date.now()) } },
+                 function (r) { if (r.returnValue === false) { apltvAt = 0; open(); } });
+        });
+    }
     open();
-    document.addEventListener("webOSRelaunch", open);
+    document.addEventListener("webOSRelaunch", pressed);
 })();
 </script>
 </body>

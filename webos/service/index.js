@@ -393,6 +393,7 @@ var NEVER_CLOSE = /^(com\.knikt\.apllauncher|com\.webos\.app\.(home|livetv|hdmi\
 var PRELOADED = { "com.webos.app.lgchannels": 1 };
 function idleLife(id, ev) {
     if (!id) return;
+    homeLife(id, ev);
     if (ev === "foreground") { frontApp = id; delete bgSince[id]; delete hidden[id]; }
     else if (ev === "background") { bgSince[id] = Date.now(); if (frontApp === id) frontApp = ""; }
     else if (ev === "launch" || ev === "splash") { if (frontApp !== id && !(id in bgSince)) { hidden[id] = true; bgSince[id] = Date.now(); } }
@@ -428,6 +429,31 @@ function idleTick() {
         });
     });
 }
+/* ---------- Home in APL TV (rooted TV) ----------
+   LG's Home is APL Launcher's Home page (webos/root/home). Before opening the launcher it asks here which app Home was
+   pressed in: APL TV, with "Home in APL TV" on (the launcher's setting), goes to its own Home page instead. homeFrom is
+   the last app in front other than LG's Home page and panels; the launcher in front, or that app closed, clears it. */
+var homeFrom = "", apltvHome = true;
+var APLTV = "com.knikt.apltv";
+function homeLife(id, ev) {
+    if (ev === "foreground") { if (id === APP) homeFrom = ""; else if (!NOT_AN_APP.test(id)) homeFrom = id; }
+    else if ((ev === "close" || ev === "stop") && id === homeFrom) homeFrom = "";
+}
+service.register("apltvHome", guard(function (message) {
+    var p = message.payload || {};
+    if (typeof p.on === "boolean") apltvHome = p.on;
+    message.respond({ returnValue: true, on: apltvHome });
+}));
+// Asked by LG's Home page (com.webos.app.home, ours on a rooted TV): only which way Home goes, nothing else
+service.register("homeKey", function (message) {
+    var s = caller(message);
+    if (!allowed(message) && s !== "com.webos.app.home" && s.indexOf("com.webos.app.home-") !== 0) {
+        message.respond({ returnValue: false, errorText: "not allowed" });
+        return;
+    }
+    message.respond({ returnValue: true, to: apltvHome && homeFrom === APLTV ? APLTV : "", back: APP });
+});
+
 service.register("idle", guard(function (message) {
     var p = message.payload || {};
     if (typeof p.on === "boolean") idleOn = p.on;

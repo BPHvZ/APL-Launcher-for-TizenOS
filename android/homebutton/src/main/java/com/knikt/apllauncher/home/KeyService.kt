@@ -28,12 +28,14 @@ class KeyService : AccessibilityService() {
     companion object {
         @Volatile var instance: KeyService? = null
         private const val LONG_MS = 600L
+        private const val TWICE_MS = 800L          // Home twice, as the launcher counts it (launcher.js)
         private const val IDLE_MS = 10 * 60 * 1000L
     }
 
     private val h = Handler(Looper.getMainLooper())
     private var front = ""
     private var homeLong = false
+    private var apltvAt = 0L                      // Home last sent to APL TV's own Home page
     private var ownHomeUntil = 0L
     private var stockUntil = 0L
     private var homes = setOf<String>()
@@ -139,6 +141,13 @@ class KeyService : AccessibilityService() {
     private fun shortHome() {
         val st = Link.state(this)
         if (st.overlay) Link.call(this, "hideOverlay")
+        // Home in APL TV: its own Home page first; on that page at rest APL TV goes back to the launcher itself.
+        // A second press right after one sent there: the App Switcher, as Home twice everywhere else.
+        val now = SystemClock.uptimeMillis()
+        if (st.ok && st.apltvHome && front == Link.APLTV) {
+            if (now - apltvAt < TWICE_MS) { apltvAt = 0; Link.open(this, true, "switcher"); return }
+            if (Link.apltvHome(this)) { apltvAt = now; return }
+        }
         if (st.ok && st.catchHome && !Link.launcherIsHome(this)) { Link.open(this, true); return }
         androidHome()
     }

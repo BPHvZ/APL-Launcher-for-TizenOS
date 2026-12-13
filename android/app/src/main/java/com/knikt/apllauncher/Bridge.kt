@@ -465,7 +465,7 @@ class Bridge(private val ctx: Context, private val host: Host) {
         return HomeButton.send(app, "global:$name")
     }
 
-    /* Launcher settings APL Launcher Home Button reads too (HomeButtonProvider): pauseKey, catchHome, idleClose, homeReturn. */
+    /* Launcher settings APL Launcher Home Button reads too (HomeButtonProvider): pauseKey, catchHome, idleClose, homeReturn, apltvHome. */
     @JavascriptInterface
     fun setNativePref(key: String, value: String) {
         if (!Regex("^[A-Za-z]{1,40}$").matches(key)) return

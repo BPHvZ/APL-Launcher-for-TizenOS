@@ -44,6 +44,9 @@ namespace APL
         private bool returnToLauncher = true;
         // Settings › ⏯ in Apps: Play and Pause (false: the Control Center, as by default)
         private bool pauseInApps;
+        /// <summary>Home in APL TV goes to APL TV's own Home page first (launcher setting "Home in APL TV", apl_apltv_home).</summary>
+        private bool apltvHome = true;
+        private const string Apltv = "APLTVMedia.TV";
         // The Smart Hub tile opened Samsung's home on purpose: leave it until something else is in front
         private bool samsungHomeWanted;
         private Alexa alexa;
@@ -154,6 +157,8 @@ namespace APL
             if (!string.IsNullOrEmpty(back)) returnToLauncher = back == "1";
             string pause = Extra(e, "apl_pause");
             if (!string.IsNullOrEmpty(pause)) pauseInApps = pause == "playpause";
+            string apltv = Extra(e, "apl_apltv_home");
+            if (!string.IsNullOrEmpty(apltv)) apltvHome = apltv == "1";
             string lang = Extra(e, "apl_lang");
             // A new language renames the Echo's own plugs (Screen, Home…): forgetting the list starts them again below
             if (!string.IsNullOrEmpty(lang) && Text.SetLanguage(lang)) alexaList = null;
@@ -371,7 +376,27 @@ namespace APL
             Press press = await Classify(key.Time);
             if (press == Press.Long) OpenControlCenter(key);
             else if (press == Press.Double) { await LeaveInput(key); if (launcherFront) await LauncherKey(Green); else OpenLauncher("switcher"); }
+            else if (!onHome && apltvHome && key.Foreground == Apltv && ToApltvHome()) return;
             else if (!onHome) { await LeaveInput(key); OpenLauncher(); }
+        }
+
+        /// <summary>
+        /// Home with APL TV in front: APL TV is asked to go to its own Home page (tab=homekey, SkipReload so it stays as
+        /// it is). On that page at rest it opens the launcher itself (back). Home twice is still the App Switcher.
+        /// </summary>
+        private static bool ToApltvHome()
+        {
+            try
+            {
+                var request = new AppControl { ApplicationId = Apltv, Operation = AppControlOperations.Default };
+                request.ExtraData.Add("SkipReload", "Yes");
+                request.ExtraData.Add("tab", "homekey");
+                request.ExtraData.Add("back", Launcher);
+                AppControl.SendLaunchRequest(request);
+                Note("Home in APL TV: to APL TV's Home page");
+                return true;
+            }
+            catch (Exception ex) { Note("APL TV's Home: " + ex.Message + ", the launcher instead"); return false; }
         }
 
         /// <summary>
