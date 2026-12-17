@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.15
+- **Smoother on Android TVs with a weak graphics chip** (a TCL with a Mali-470, Android 9). The launcher finds these chips (Mali-400, 450 and 470, and the like) and takes the light drawing path LG already uses: the focus shadow and sheen are pictures moved over the tile, what changes on a move has a layer of its own, closed sheets are not drawn, and the backdrop waits for the focus to settle instead of fading on every press. The look stays the same.
+- **Less work on every Android TV.** The Home Screen's page is drawn straight into the window, without one more full-screen copy on every frame.
+- **Nothing drawn at rest.** The start-up screen's line kept sweeping, invisible, after the start, and the TV drew a frame at every refresh for nothing. The start-up screen now leaves the page.
+- **Interface sounds rest between presses.** The audio output stops two seconds after the last sound instead of staying busy.
+- **Dusk without squares.** The default wallpaper is saved in high quality: no more compression blocks in its gradient.
+
 ## 1.3.14
 - **Deutsch** (#80, #81), by heeeedi, and **Español** (#79). Settings > General & Privacy > Language, or by itself on a screen set to German or Spanish (Latin America's Spanish for TMDB and Steam on a screen of the Americas, Spain's otherwise).
 - **Home in APL TV** (#82), by heeeedi. Settings > Remote and Devices > Home in APL TV (on by default): with APL TV in front, Home first goes back to APL TV's own Home page, the video going on in the corner; Home there opens APL Launcher. Home twice still shows the open apps, Home held the Control Center.

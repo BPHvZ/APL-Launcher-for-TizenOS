@@ -1242,7 +1242,16 @@
     }
 
     /* ---------- navigation sounds (synthesized, no file) ---------- */
-    var actx = null;
+    var actx = null, actxRest = 0;
+    /* Two seconds after the last sound the audio stops: left running, an Android TV kept its audio
+       output busy the whole time (10 % of the CPU on a TCL while moving). The next sound starts it again. */
+    function restAudio() {
+        if (actxRest) global.clearTimeout(actxRest);
+        actxRest = global.setTimeout(function () {
+            actxRest = 0;
+            try { if (actx && actx.state === "running" && actx.suspend) actx.suspend(); } catch (e) {}
+        }, 2000);
+    }
     function blip(freq, dur, vol) {
         if (!pref("uiSounds")) return;
         try {
@@ -1257,6 +1266,7 @@
             g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
             g.gain.linearRampToValueAtTime(0, t + dur + 0.01);
             o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur + 0.03);
+            restAudio();
         } catch (e) {}
     }
     /* Interface sounds: the files launcher/sounds/navigate.wav, click.wav and
@@ -1316,6 +1326,7 @@
             g.gain.value = vol || 1;
             src.connect(g); g.connect(actx.destination);
             src.start(0);
+            restAudio();
         } catch (e) {}
         return true;
     }

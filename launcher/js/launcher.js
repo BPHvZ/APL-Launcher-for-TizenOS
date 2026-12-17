@@ -1340,6 +1340,7 @@
         // ▲ for full screen only where there is a film to see: not over one wallpaper shared by every app
         dom.hint.classList.toggle("is-visible", ((!!artOf(app) && !walled()) || live) && APL.sys.pref("showHint"));
         warmNear(i);                                   // either side, before it is asked for
+        clearTimeout(bgTimer);                         // a picture still waiting for an app the focus has left
         if (live && bgActive.dataset.app && bgActive.dataset.app.indexOf(app.id + "#") === 0) return;   // already shown
         /* Its own artwork is already the layer on screen (after a change of the
            Dynamic Backdrops setting, for one). The shelf picture still has to
@@ -1352,8 +1353,10 @@
         if (kept && APL.artCache.look(kept)) {
             /* The picture is on the screen already: it goes up at once, so two
                apps that both have one only ever fade into each other. */
-            setLiveBackdrop(app, { bg: kept, ok: true }, "c", null, 0);
-            startLive(app);
+            var up = function () { setLiveBackdrop(app, { bg: kept, ok: true }, "c", null, 0); startLive(app); };
+            /* A weak graphics chip (android.js lightGpu): the picture waits for the focus to settle, so a
+               run of presses along the dock is not a full-screen fade on every one (a TCL, Mali-470). */
+            if (APL.platform && APL.platform.lightGpu) bgTimer = setTimeout(up, 150); else up();
             return;
         }
         /* Nothing kept yet (the first launch, or an app whose six hours are up):
@@ -1773,7 +1776,14 @@
     function hideBoot() {
         var nav = (global.performance && global.performance.now) ? global.performance.now() : 900;
         var wait = Math.max(0, 900 - nav);
-        global.setTimeout(function () { if (dom.boot) dom.boot.classList.add("is-hidden"); }, wait + 120);
+        global.setTimeout(function () {
+            if (!dom.boot) return;
+            dom.boot.classList.add("is-hidden");
+            /* Once it has faded out it leaves the page: left at opacity 0, its line
+               kept sweeping forever and the compositor drew a frame at every vsync
+               for nothing (9 % of a core at rest on a TCL Android 9 TV). */
+            global.setTimeout(function () { if (dom.boot) dom.boot.style.display = "none"; }, 700);
+        }, wait + 120);
     }
 
     /* The Control Center over the apps (LG's Guide button, webos.js): nothing of the Home Screen, no app

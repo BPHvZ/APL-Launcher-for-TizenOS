@@ -857,8 +857,29 @@
 
     /* ---------- APL.platform: the few places where launcher.js and controlcenter.js ask ---------- */
     var homeName = String(B.systemHomeName() || "") || T("Home Screen of the device");
+    /* ---------- a weak graphics chip: LG's light drawing path (launcher.css, LITE GPU) ----------
+       A Mali-400/450/470 (OpenGL ES 2 only), or 1 GB of memory: the GPU is the limit, not the processor
+       (a TCL, Android 9: every frame late). "apl.litegpu" in the page's storage forces it: 1 on, 0 off. */
+    var LITE = (function () {
+        try {
+            var force = global.localStorage && global.localStorage.getItem("apl.litegpu");
+            if (force === "1" || force === "0") return force === "1";
+            if (global.navigator.deviceMemory && global.navigator.deviceMemory <= 1) return true;
+            var c = document.createElement("canvas"), gl = c.getContext("webgl") || c.getContext("experimental-webgl");
+            if (!gl) return true;
+            var info = gl.getExtension("WEBGL_debug_renderer_info");
+            var r = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+            var lose = gl.getExtension("WEBGL_lose_context");
+            if (lose) lose.loseContext();
+            return /Mali-(4\d\d|T6)|Adreno \(TM\) [23]\d\d|PowerVR SGX|VideoCore IV/i.test(r);
+        } catch (e) { return false; }
+    })();
+    if (LITE) document.documentElement.className += " is-litegpu";
+
     APL.platform = {
         name: "android",
+        focusLayers: LITE,                    // a tile's focus shadow and sheen as layers (launcher.js focusFx), as on LG
+        lightGpu: LITE,                       // the backdrop waits for the focus to settle (launcher.js onFocus)
         trailerRelay: "https://apl.app/yt.html",     // the trailer through a page with an https origin (yt.html, Web.kt; #56)
         /* Apple's Aerial videos (screensaver.js): relayed by the app (AerialRelay.kt), Apple's server being https only
            with a certificate most devices don't know. An older APK without it: straight from Apple. */

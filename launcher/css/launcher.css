@@ -1563,3 +1563,33 @@ html.is-cc-overlay, html.is-cc-overlay body { background: transparent; }
 .has-settings .bg.is-motion,
 .has-profiles .bg.is-motion,
 .has-wdg .bg.is-motion { animation-play-state: paused; }
+
+/* ===================== ANDROID, WEAK GRAPHICS CHIP (android.js: Mali-400/450/470…) =====================
+   LG's light path, above, on the Android TVs whose GPU is the limit (a TCL with a Mali-470, Android 9: every
+   frame late, 48 ms of drawing each). What changes on a move has a layer of its own, the focus shadow and
+   sheen are pictures moved over the tile (launcher.js focusFx), the focused Settings row is one sliding
+   plate, and the closed sheets are not drawn. The look stays the same. LITE GPU */
+.is-litegpu .bg { will-change: auto; }
+.is-litegpu .bg.is-active { will-change: opacity, transform; }
+.is-litegpu .shelfinfo, .is-litegpu .dock, .is-litegpu .rows .tile { will-change: transform; }
+.is-litegpu .bgblur, .is-litegpu .hint { will-change: opacity; }
+.is-litegpu body { position: relative; overflow: clip; }
+.is-litegpu .bgblur { transition-duration: 250ms; }
+.is-litegpu .cc__dim { will-change: opacity; }
+.is-litegpu .srow__plate { position: absolute; left: 0; top: 0; width: 100%; height: 72px; border-radius: 36px; background: #fff;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28); opacity: 0; pointer-events: none; will-change: transform, opacity;
+    transition: transform 250ms var(--ease), opacity 200ms ease; }
+.is-litegpu .srow__plate.is-on { opacity: 1; }
+.is-litegpu .srow { position: relative; transition: none; }
+.is-litegpu .srow.is-focused, .is-litegpu .theme-light .srow.is-focused { background: transparent; box-shadow: none; transform: none; }
+.is-litegpu .sources__dim { will-change: opacity; }
+.is-litegpu .settings:not(.is-open) { visibility: hidden; transition: opacity 350ms ease, visibility 0s linear 350ms; }
+.is-litegpu .sources:not(.is-open), .is-litegpu .search:not(.is-open) { visibility: hidden; transition: opacity 220ms ease, visibility 0s linear 220ms; }
+.is-litegpu .profiles:not(.is-open) { visibility: hidden; transition: opacity 200ms ease, visibility 0s linear 200ms; }
+.is-litegpu .boot.is-hidden { visibility: hidden; transition: opacity 500ms ease, visibility 0s linear 500ms; }
+.is-litegpu .home { will-change: transform, opacity; }
+.is-litegpu .status, .is-litegpu .search-hint, .is-litegpu .hint { will-change: opacity; }
+.is-litegpu .shelfinfo { will-change: transform, opacity; }
+.is-litegpu .tile .tile__card, .is-litegpu .tile.is-focused .tile__card { box-shadow: 0 4px 10px rgba(0, 0, 0, 0.30); transition: none; }
+.is-litegpu .tile__card::after { content: none; }
+.is-litegpu .home .tile.is-focused .tile__label { opacity: 0; }

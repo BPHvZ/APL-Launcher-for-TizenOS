@@ -83,6 +83,12 @@ class MainActivity : Activity(), Bridge.Host {
         pendingAction = intent?.getStringExtra(EXTRA_ACTION)
         val w = Web.create(this, "file:///android_asset/app/index.html", Bridge(this, this))
         web = w
+        // The Home Screen's page covers the whole stage: drawn straight into the window, opaque. The
+        // hardware layer of Web.create (kept for the see-through pages over the apps) cost one more
+        // full-screen copy per frame, and a see-through page one more blend: on a Mali-470 (TCL, Android 9)
+        // the GPU was the limit, with every frame late.
+        w.setLayerType(android.view.View.LAYER_TYPE_NONE, null)
+        w.setBackgroundColor(Color.BLACK)
         stage.addView(w, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         setContentView(root)
         w.requestFocus()
