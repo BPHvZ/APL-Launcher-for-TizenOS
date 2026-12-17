@@ -466,14 +466,23 @@
         next.dataset.app = app.id;
         if (next === bgActive) return;
         if (artOf(app)) motion(next); else next.classList.remove("is-motion");
+        /* The same picture as the one on screen (the apps that all show the wallpaper): the layers change
+           places at once, without a fade or a slide. A fade between two identical full-screen pictures
+           showed nothing and cost a second full screen for its length (a TCL, Mali-470: frames late). */
+        var same = layerPic(next);
+        if (same && same === layerPic(bgActive) && !next.classList.contains("is-motion")) { fadeTo(next, true, true); return; }
         fadeTo(next);
+    }
+    function layerPic(l) {
+        var p = l && l.querySelector ? l.querySelector("img:not(.brandcard__icon)") : null;
+        return (p && p.src) || "";
     }
     /* Crossfade without a dip to black (two half-faded pictures over black): of the two layers, the
        upper one in the page does the fading and the lower one stays whole underneath. The new one fades
        in over the old one, or appears at once under it while the old one fades out. Nothing moves and
        the stacking never changes: only the opacity, so no full-screen repaint (100 ms on the M8). */
     var FADE_MS = 300;
-    function fadeTo(next, still) {
+    function fadeTo(next, still, instant) {
         var old = bgActive;
         /* The new picture slides in as it fades, whichever way round the two
            layers stack, so a change never pops - not for a new app, not for the
@@ -497,7 +506,14 @@
            they cross over, so "the first active layer" can still be the one
            leaving, and the glass would slice the show before last. */
         if (next.dataset && next.dataset.app) document.body.setAttribute("data-bg-app", next.dataset.app);
-        if (old.compareDocumentPosition(next) & global.Node.DOCUMENT_POSITION_FOLLOWING) {
+        if (instant) {
+            next.classList.add("is-instant", "is-active");       // the same picture: in place at once
+            old.classList.add("is-instant");
+            hideLayer(old);
+            void next.offsetWidth;
+            next.classList.remove("is-instant");
+            old.classList.remove("is-instant");
+        } else if (old.compareDocumentPosition(next) & global.Node.DOCUMENT_POSITION_FOLLOWING) {
             next.classList.add("is-active");                     // above: fades in over the old one
             old._out = setTimeout(function () { hideLayer(old); }, FADE_MS + 50);
         } else {
