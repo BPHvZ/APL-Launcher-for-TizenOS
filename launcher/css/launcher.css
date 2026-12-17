@@ -1572,6 +1572,9 @@ html.is-cc-overlay, html.is-cc-overlay body { background: transparent; }
 .is-litegpu .bg { will-change: auto; }
 .is-litegpu .bg.is-active { will-change: opacity, transform; }
 .is-litegpu .shelfinfo, .is-litegpu .dock, .is-litegpu .rows .tile { will-change: transform; }
+/* The dock's tiles keep a layer of their own too: made on each focus and dropped when its spring ended,
+   the dock was painted again at the first and the last frames of every move (TCL, 3 to 4 refreshes each). */
+.is-litegpu .dock .tile { will-change: transform; }
 .is-litegpu .bgblur, .is-litegpu .hint { will-change: opacity; }
 .is-litegpu body { position: relative; overflow: clip; }
 .is-litegpu .bgblur { transition-duration: 250ms; }
