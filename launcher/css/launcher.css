@@ -1593,3 +1593,28 @@ html.is-cc-overlay, html.is-cc-overlay body { background: transparent; }
 .is-litegpu .tile .tile__card, .is-litegpu .tile.is-focused .tile__card { box-shadow: 0 4px 10px rgba(0, 0, 0, 0.30); transition: none; }
 .is-litegpu .tile__card::after { content: none; }
 .is-litegpu .home .tile.is-focused .tile__label { opacity: 0; }
+
+/* LITE GPU, the page itself: no background of its own (the window behind it is black), the scrim only
+   its top band and its bottom half, drawn small and scaled (android.js scrimUp), and the closed Control
+   Center and Sources out of the page: as on LG, less of the screen blended on every frame. */
+.is-litegpu .scrim { right: auto; bottom: auto; width: 25%; height: 25%; transform-origin: 0 0; transform: scale(1); will-change: transform, opacity; }
+.is-litegpu .scrim.is-up { transform: scale(4); }
+html.is-litegpu, .is-litegpu body { background: transparent; }
+.is-litegpu body.wdg-solid:not(.mode-grid) .bg,
+.is-litegpu body.wdg-solid:not(.mode-grid) .scrim,
+.is-litegpu body.wdg-solid:not(.mode-grid) .scrim-top,
+.is-litegpu body.wdg-solid:not(.mode-grid) .bgblur { visibility: hidden; }
+.is-litegpu .wdg__bg { background: none; }
+.is-litegpu .wdg__bg::before { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+    background: linear-gradient(120deg, #20409a 0%, #1476a8 55%, #0f8f96 100%); will-change: opacity; }
+.is-litegpu .wdg--blurred .wdg__bg::before { opacity: 0; }
+.is-litegpu .scrim, .is-litegpu .mode-grid .scrim, .is-litegpu .perf.mode-grid .scrim, .is-litegpu .theme-light.mode-grid .scrim,
+.is-litegpu .theme-light.perf.mode-grid .scrim { top: 50%; height: 12.5%;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.55) 40%, rgba(0,0,0,0.92) 72%, #000 100%); }
+.is-litegpu .scrim-top { position: fixed; top: 0; left: 0; width: 100%; height: 16%; pointer-events: none;
+    background: linear-gradient(180deg, rgba(0,0,0,0.30) 0%, rgba(0,0,0,0) 100%);
+    transition: opacity 500ms ease; will-change: opacity; }
+.is-litegpu .mode-full .scrim-top { opacity: 0.25; }
+.is-litegpu .mode-grid .scrim-top, .is-litegpu.is-cc-overlay .scrim-top { opacity: 0; }
+.is-litegpu .cc.is-gone, .is-litegpu .sources.is-gone { display: none; }
+.is-litegpu .mode-grid .scrim-top { opacity: 0.6; }   /* the grid keeps its whole scrim (LG draws it into the grid's picture) */

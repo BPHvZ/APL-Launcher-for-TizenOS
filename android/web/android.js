@@ -876,6 +876,22 @@
     })();
     if (LITE) document.documentElement.className += " is-litegpu";
 
+    /* The scrim drawn at a quarter of its size, then scaled up, and its top band a layer of its own
+       (launcher.css, LITE GPU): as webos.js scrimUp */
+    if (LITE) (function () {
+        function scrimUp() {
+            var s = document.querySelector(".scrim");
+            if (!s) return;
+            if (!document.querySelector(".scrim-top")) {
+                var band = document.createElement("div");
+                band.className = "scrim-top";
+                s.parentNode.insertBefore(band, s);
+            }
+            global.requestAnimationFrame(function () { global.setTimeout(function () { s.classList.add("is-up"); }, 300); });
+        }
+        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scrimUp); else scrimUp();
+    })();
+
     APL.platform = {
         name: "android",
         focusLayers: LITE,                    // a tile's focus shadow and sheen as layers (launcher.js focusFx), as on LG
