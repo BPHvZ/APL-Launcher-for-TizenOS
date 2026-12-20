@@ -348,9 +348,7 @@
                         APL.t("Forgets the downloaded updates and goes back to the version installed by APL Launcher Setup."), "reset")
                 ], APL.t("Automatic updates from GitHub.")),
                 action(APL.t("Support APL Launcher"), function () { APL.showSupport(); },
-                    APL.t("APL Launcher is free and made by one person. If you like it, you can buy me a coffee on Ko-fi: OK shows a code to scan with your phone."), "sparkle"),
-                toggle(APL.t("Reminder at Start-Up"), "supportReminder",
-                    APL.t("After each full start of the screen, the Ko-fi code shows once over the Home Screen. Back or OK closes it.")),
+                    APL.t("APL Launcher is free and made by one person. If you like it, you can become a Supporter on aplsuite.com: OK shows a code to scan with your phone."), "sparkle"),
                 menu(APL.t("About This Screen"), "info", [
                     info(APL.t("Name"), function () { return sys.product().name; }),
                     info(APL.t("Model"), function () { return sys.product().model; }),

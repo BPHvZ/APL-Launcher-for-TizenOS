@@ -1,7 +1,7 @@
 /* ============================================================
    qr.js: a small QR code encoder (byte mode, error correction M,
    versions 1 to 10: up to 216 characters). Written from the QR code standard
-   (ISO 18004), shared with APL TV. Used for the Ko-fi page in Settings › Support.
+   (ISO 18004), shared with APL TV. Used for the Supporter page in Settings › Support (1.3.16).
    APL.qr.matrix(text) -> array of rows of booleans (true = dark)
    APL.qr.canvas(text, px) -> <canvas> with a 4-module quiet zone
    ============================================================ */

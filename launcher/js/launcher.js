@@ -1533,8 +1533,9 @@
         });
     }
 
-    /* Settings › Support › Support APL Launcher: the Ko-fi page as a code to scan with a phone. */
-    var SUPPORT_PAGE = "https://ko-fi.com/knikt";
+    /* (1.3.16) Settings › Support › Support APL Launcher: the Supporter page of aplsuite.com as a code to scan with
+       a phone (Ko-fi before). */
+    var SUPPORT_PAGE = "https://aplsuite.com/supporter";
     function showSupport(fromStart) {
         var qr = document.createElement("div"), url = document.createElement("div");
         qr.className = "aplalert__qr";
@@ -1542,36 +1543,37 @@
         url.className = "aplalert__qrurl";
         url.textContent = SUPPORT_PAGE.replace(/^https?:\/\//, "");
         qr.appendChild(url);
+        // One button only, Close: never a way to stop the reminder for good (the user's choice, 14/12)
         APL.alert({ title: APL.t("Support APL Launcher"),
-                    message: fromStart ? APL.t("APL Launcher is free and made by one person. If you like it and want it to keep going, you can buy me a coffee on Ko-fi: scan the code with your phone's camera. Thank you!")
+                    message: fromStart ? APL.t("APL Launcher is free, with no ads, and made by one person in their spare time. If you like it and want it to keep going, you can become a Supporter: scan the code with your phone's camera. Thank you!")
                                        : APL.t("Scan the code with your phone's camera. Thank you!"),
                     node: qr,
-                    buttons: fromStart ? [{ label: APL.t("Close") },
-                                          { label: APL.t("Don't Show at Start-Up"), run: function () { APL.sys.setPref("supportReminder", false); toast(APL.t("Settings › Support brings it back")); } }]
-                                       : [{ label: APL.t("OK") }] });
+                    buttons: [{ label: fromStart ? APL.t("Close") : APL.t("OK") }] });
     }
     APL.showSupport = showSupport;
 
-    /* Once per full start of the screen (Settings › Support › Reminder at Start-Up): the Ko-fi code over the
-       Home Screen. The mark in /tmp, like bootCleanup's, goes when the screen restarts, so a reload of the
-       page (an update, a crash) shows nothing. Only with the launcher in front and nothing open over it,
-       or it waits: never over an app, a panel or the screen saver. Vetro answers up to 90 s after a start. */
-    var SUPPORT_MARK = "/tmp/apl-support-shown";
+    /* (1.3.16) Now and then, never often: the Supporter code over the Home Screen once a week at most, the first time a
+       week after this version starts. On every screen (Samsung only before, once per full start, with a switch to stop
+       it: gone, as the "Don't Show" button). Only with the launcher in front and nothing open over it, or it waits:
+       never over an app, a panel, a video or the screen saver. The date is the device's, not a profile's. */
+    var SUPPORT_SEEN = "apl.supportSeen", SUPPORT_EVERY = 7 * 24 * 3600 * 1000;
     function supportReminder(tries) {
-        if (APL.sys.PREVIEW || APL.platform || !APL.sys.pref("supportReminder")) return;
+        if (APL.sys.PREVIEW) return;
         function later() { if (tries > 0) setTimeout(function () { supportReminder(tries - 1); }, 20000); }
+        var seen = 0, now = Date.now();
+        // A screen starts at 1970 and gets the time once online: no date to count from until then
+        if (now < Date.UTC(2026, 0, 1)) { later(); return; }
+        try { seen = parseInt(global.localStorage.getItem(SUPPORT_SEEN), 10) || 0; } catch (e) {}
+        if (!seen || seen > now) { try { global.localStorage.setItem(SUPPORT_SEEN, String(now)); } catch (e) {} return; }
+        if (now - seen < SUPPORT_EVERY) return;
         var busy = document.hidden || (APL.alert.isOpen && APL.alert.isOpen()) ||
                    [APL.settings, APL.controlCenter, APL.search, APL.profilesUI, APL.contextMenu, APL.folders]
                        .some(function (p) { return p && p.isOpen && p.isOpen(); }) ||
-                   (APL.screensaver && APL.screensaver.isActive && APL.screensaver.isActive());
+                   (APL.screensaver && APL.screensaver.isActive && APL.screensaver.isActive()) ||
+                   (APL.trailer && APL.trailer.playing && APL.trailer.playing());
         if (busy) { later(); return; }
-        APL.sys.exec("[ -f " + SUPPORT_MARK + " ] && echo seen || echo new").then(function (r) {
-            if (r && r.ok === false) throw new Error("Vetro not ready");
-            if (!/new/.test(String((r && r.output) || ""))) return;          // already shown since this start
-            if (document.hidden) { later(); return; }
-            showSupport(true);
-            APL.sys.exec("touch " + SUPPORT_MARK).catch(function () {});
-        }).catch(later);
+        try { global.localStorage.setItem(SUPPORT_SEEN, String(Date.now())); } catch (e) {}
+        showSupport(true);
     }
 
     /* After a full start (power cut, restart) the screen can come back on the TV input or Samsung TV Plus, with
@@ -2273,6 +2275,8 @@
         lastShown = Date.now();
         hideVeil();
         setTimeout(function () { bootCleanup(8); }, 25000);
+        // (1.3.16) a launcher that stays loaded for weeks (a screen in standby, Android) has the weekly reminder too
+        setTimeout(function () { if (!document.hidden) supportReminder(2); }, 8000);
         if (switcherOnShow) { switcherOnShow = false; if (APL.switcher) APL.switcher.open(); }
     });
     var lastHome = 0;
