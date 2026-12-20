@@ -196,13 +196,29 @@
     }
 
     /* The screen's apps, as they come from its list: [{ id, name, icon }], Overscan in place of Samsung Internet. */
+    /* (1.3.16) An app the screen says not to show (show false) that is still a real app (#89): MagentaTV
+       (My5jIduosH.smarttvftv) on a QN95A, Tizen 6.0, opened by Samsung's home and Vetro but missing here, even
+       from Show on Home Screen. Kept when it is the only app of an installed package (a Store id), with an icon
+       of its own and a name that is not a service's: a package's hidden service (TizenTube's proxy, APL TV's)
+       sits next to the app it serves, which is shown. */
+    var PKG_ID = /^[A-Za-z0-9]{10}\.[A-Za-z0-9_-]+$/;
+    function hiddenButReal(a, list) {
+        if (!PKG_ID.test(a.id) || !a.iconPath || /\/default\//.test(String(a.iconPath))) return false;
+        if (TECH_NAME.test(String(a.name || "")) || /service|svc|agent|daemon|widget|helper|bridge|boot$/i.test(a.id.split(".")[1])) return false;
+        var pkg = a.packageId || a.id.split(".")[0];
+        for (var j = 0; j < list.length; j++) {
+            var b = list[j];
+            if (b !== a && (b.packageId || b.id.split(".")[0]) === pkg && b.show) return false;
+        }
+        return true;
+    }
     function realApps(list) {
         var apps = [];
         for (var i = 0; i < list.length; i++) {
             var a = list[i];
             // `show:true` == meant to appear in the real Samsung menu.
             // This is what strips the ~250 internal services.
-            if (!a.show) continue;
+            if (!a.show && !hiddenButReal(a, list)) continue;
             if (BLOCKLIST[a.id]) continue;
             if (!isRealApp(a.id, a.name)) continue;
             apps.push({ id: a.id, name: a.name, icon: a.iconPath });
