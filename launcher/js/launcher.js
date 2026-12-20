@@ -471,8 +471,12 @@
            showed nothing and cost a second full screen for its length (a TCL, Mali-470: frames late). */
         var same = layerPic(next);
         if (same && same === layerPic(bgActive) && !next.classList.contains("is-motion")) { fadeTo(next, true, true); return; }
+        /* (1.3.16) Reduce Animations: the new picture in place at once, the old one gone in the same frame. The CSS
+           fade was already 0 ms, but both full-screen layers stayed up for the fade's length (a TCL: a slow frame) */
+        if (reduceMotion()) { fadeTo(next, true, true); return; }
         fadeTo(next);
     }
+    function reduceMotion() { return dom.body.classList.contains("reduce-motion"); }
     function layerPic(l) {
         var p = l && l.querySelector ? l.querySelector("img:not(.brandcard__icon)") : null;
         return (p && p.src) || "";
@@ -596,9 +600,8 @@
        it cannot be, so a picture is never held back indefinitely. */
     function reveal(app, layer, image, pic) {
         var token = backdropToken;
-        var done = function () {
+        var then = function () {
             if (token !== backdropToken) return;      // another app was chosen meanwhile
-            showLayer(layer, app);
             /* The drawer's blurred background is this picture, drawn now from the
                very same bitmap: opening the drawer never has one to prepare. */
             wantBlur(image, app);
@@ -606,6 +609,20 @@
             refreshGlass();
             warmNear(nav.index);      // the neighbours are already sliced: the next step waits for nothing
         };
+        var done = function () {
+            if (token !== backdropToken) return;
+            showLayer(layer, app);
+            then();
+        };
+        /* (1.3.16) A weak graphics chip (android.js lightGpu) and a pane not made yet: the picture goes up first and
+           the pane, the drawer's blur and the neighbours' panes are made once its fade is over. Made before, their
+           canvas work and JPEG encoding (toBlob) ran on the page's thread just as the fade started: frames 4 to 7
+           refreshes late on a TCL (Mali-470). The dock keeps its own tint meanwhile (glass.js veil). */
+        if (APL.platform && APL.platform.lightGpu && APL.glass && APL.glass.ready && !APL.glass.ready(image)) {
+            showLayer(layer, app);
+            global.setTimeout(then, FADE_MS + 120);
+            return;
+        }
         if (APL.glass && APL.glass.prepare) APL.glass.prepare(image, done, pic);
         else done();
     }
@@ -984,9 +1001,13 @@
                 if (visibleTop > limit) y -= (visibleTop - limit);
             }
         }
+        // (1.3.16) written only when it changes: the dock's variable set again restyled the dock and every tile in it
+        if (y + "|" + DOCK_TOP === layoutY) return;
+        layoutY = y + "|" + DOCK_TOP;
         dom.home.style.transform = "translateY(" + y + "px)";
         if (dom.dock) dom.dock.style.setProperty("--glass-y", -(DOCK_TOP + y) + "px");   // the frosted copy stays lined up
     }
+    var layoutY = null;
 
     /* ---------- live Top Shelf ---------- */
     var liveTimer = null, liveRotate = null;
@@ -1345,7 +1366,10 @@
         var app = apps[i], inDock = el.dataset.row === "0", fromGrid = mode === "grid";
         focusFx(el);
         if (!inDock) stopRotate();
-        if (mode !== "full") setMode(inDock ? "shelf" : "grid");
+        /* (1.3.16) The same mode: its classes are not taken off and put back on the page. Done on every move, that
+           made the browser work out the style of the whole Home Screen again: the first frame of each move took
+           3 refreshes on a TCL (Mali-470) */
+        if (mode !== "full") { if (mode !== (inDock ? "shelf" : "grid")) setMode(inDock ? "shelf" : "grid"); else { layout(); openHint(); } }
         else { layout(); if (APL.trailer) { publishPickOnWall(); APL.trailer.arm(app, trailerOver, pickOnWall(app)); } }
         if (APL.widgets) APL.widgets.show(inDock ? app : null, fromGrid);
         if (!inDock) flushBlur();
@@ -1355,7 +1379,9 @@
         var live = APL.live && APL.live.hasSource(app);
         // ▲ for full screen only where there is a film to see: not over one wallpaper shared by every app
         dom.hint.classList.toggle("is-visible", ((!!artOf(app) && !walled()) || live) && APL.sys.pref("showHint"));
-        warmNear(i);                                   // either side, before it is asked for
+        // either side, before it is asked for; (1.3.16) a weak graphics chip: once the presses stop, not in the frame of the move
+        if (APL.platform && APL.platform.lightGpu) { clearTimeout(onFocus._warm); onFocus._warm = setTimeout(function () { warmNear(i); }, 400); }
+        else warmNear(i);
         clearTimeout(bgTimer);                         // a picture still waiting for an app the focus has left
         if (live && bgActive.dataset.app && bgActive.dataset.app.indexOf(app.id + "#") === 0) return;   // already shown
         /* Its own artwork is already the layer on screen (after a change of the

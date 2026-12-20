@@ -825,6 +825,8 @@
         offset: offset,
         paint: paint,
         prepare: prepare,
+        /* (1.3.16) the pane for this picture is made already: prepare() would answer in the same frame */
+        ready: function (src) { return !src || src.indexOf("grad:") === 0 || !!cache[src] || (src === bakedFrom && !!baked); },
         prefetch: prefetch,
         keep: keep,
         refresh: refresh,
