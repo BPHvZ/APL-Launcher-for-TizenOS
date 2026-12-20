@@ -324,6 +324,7 @@ namespace APL
                 if (target == "cmd:game")
                 {
                     await Vetro.Exec(Avoc + "SetGameMode ii 1 " + (on ? 1 : 0) + " 2>&1");
+                    Program.Game?.Changed(on);               // (1.3.16) kept for this input (#76)
                     return;
                 }
                 if (target == "cmd:airpods")
@@ -859,6 +860,7 @@ namespace APL
                 string[] lines = back.Trim().Split('\n');
                 string[] words = lines[lines.Length - 1].Trim().Split(' ');
                 gameOn = words.Length >= 2 && words[1] == "1";
+                if (gameOn == want) Program.Game?.Changed(gameOn);      // (1.3.16) kept for this input (#76)
                 Say(gameOn == want ? (gameOn ? Text.T("Game Mode on") : Text.T("Game Mode off")) : Text.T("The screen refused Game Mode for now"));
                 await ReadState();
                 if (IsOpen && view == "main") Refresh();

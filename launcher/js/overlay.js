@@ -57,6 +57,7 @@
                         new T.ApplicationControlData("apl_alexa", [alexaList()]),
                         new T.ApplicationControlData("apl_idle", [sys.pref("idleClose") ? String(IDLE_MINUTES) : "0"]),
                         new T.ApplicationControlData("apl_keep_apltv", [sys.pref("keepApltv") !== false ? "1" : "0"]),
+                        new T.ApplicationControlData("apl_game_inputs", [sys.pref("gameInputs") !== false ? "1" : "0"]),
                         new T.ApplicationControlData("apl_apps", [homeApps()]),
                         new T.ApplicationControlData("apl_lang", [APL.lang || "en"])];
             var ctl = new T.ApplicationControl("http://tizen.org/appcontrol/operation/default", null, null, null, data);
@@ -257,6 +258,7 @@
     sys.onPref("alexaBridge", send);
     sys.onPref("idleClose", send);
     sys.onPref("keepApltv", send);
+    sys.onPref("gameInputs", send);
     sys.onPref("pauseKey", send);
     sys.onPref("apltvHome", send);
     sys.onPref("startApp", send);

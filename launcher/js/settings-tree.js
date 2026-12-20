@@ -219,7 +219,10 @@
 
             /* -------- Gaming -------- */
             menu(APL.t("Gaming"), "gamepad", [
-                { type: "game", label: APL.t("Game Mode"), desc: APL.t("Reduces latency for consoles and PCs on HDMI and USB-C. OK to change.") }
+                { type: "game", label: APL.t("Game Mode"), desc: APL.t("Reduces latency for consoles and PCs on HDMI and USB-C. OK to change.") },
+                // (1.3.16) #76, done by APL Overlay (overlay/GameInputs.cs)
+                vetro(toggle(APL.t("Game Mode per Input"), "gameInputs",
+                    APL.t("Each input keeps its own Game Mode: turn it on once on your console's input, and it comes back on every time you switch to it, and off on the others.")))
             ], APL.t("Game Mode.")),
 
             /* -------- Sound -------- */

@@ -70,6 +70,7 @@
         continueStyle: "cards",     // Continue Watching: "cards" over the Top Shelf | "wall" (the Top Shelf itself) | "off" (#56)
         homeAppSaved: null,         // { home, autostart } before "Start on APL Launcher", put back when it is turned off
         idleClose: true,            // an app left in the background for 10 min is closed (overlay/IdleApps.cs)
+        gameInputs: true,           // (1.3.16) Game Mode remembered per input by APL Overlay (overlay/GameInputs.cs, #76)
         keepApltv: true,            // (1.3.16) APL TV stays open behind the launcher: not closed by Close Unused Apps nor Free Up Memory (#88)
         pauseKey: "controlcenter",  // ⏯ in an app: "controlcenter" | "playpause", the app's own (overlay/Program.cs)
         startApp: "launcher",       // at power-on: "launcher" | "apltv" (APL Boot on Samsung, LG's Home page, MainActivity on Android)
@@ -1106,7 +1107,8 @@
            the command is handed to the screen before leaving, and it waits for the input to be ready. */
         applyOnInput: function () {
             if (PREVIEW || !pref("gameWanted")) return Promise.resolve();
-            var sent = tvExec("(for i in 1 2 3 4 5 6 7 8 9 10; do sleep 2; if [ \"$(" + AVOC + "CheckGameMode)\" = \"i 1\" ]; then " +
+            // (1.3.16) the mark tells APL Overlay this one wins over the Game Mode it keeps for the input (overlay/GameInputs.cs)
+            var sent = tvExec("touch /tmp/apl-game-wanted; (for i in 1 2 3 4 5 6 7 8 9 10; do sleep 2; if [ \"$(" + AVOC + "CheckGameMode)\" = \"i 1\" ]; then " +
                               AVOC + "SetGameMode ii 1 1; break; fi; done) >/dev/null 2>&1 &").catch(function () {});
             return Promise.race([sent, new Promise(function (resolve) { setTimeout(resolve, 1500); })]);
         }

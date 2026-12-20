@@ -60,6 +60,7 @@ namespace APL
         // After a full start, Home reaches the screen until Vetro takes it (about 70 s on the M8), as after a wake
         private const double StartWindowS = 180;
         private MemoryGuard memoryGuard;             // the launcher left out of the low-memory killer (MemoryGuard.cs)
+        internal static GameInputs Game;              // (1.3.16) Game Mode remembered per input (GameInputs.cs, #76)
 
         public Program() : base("", WindowMode.Transparent) { }
 
@@ -116,6 +117,8 @@ namespace APL
             autorun.Start();
             memoryGuard = new MemoryGuard();
             memoryGuard.Start();
+            Game = new GameInputs(DirectoryInfo.Data);           // (1.3.16) Game Mode per input (#76)
+            Game.Front(FullscreenApp());
             WatchVetroHold();
             // Samsung's home may already be in front when this app starts: Home pressed in the first seconds after
             // power-on, before Vetro takes the key and before the launcher opens this app. Handled like a change.
@@ -173,6 +176,8 @@ namespace APL
             string apps = Extra(e, "apl_apps");
             if (!string.IsNullOrEmpty(apps)) idleApps.HomeApps(apps);
             // (1.3.16) Keep APL TV Open (#88): out of Close Unused Apps, and out of the memory manager's killer
+            string gameInputs = Extra(e, "apl_game_inputs");
+            if (!string.IsNullOrEmpty(gameInputs) && Game != null) Game.On = gameInputs == "1";
             string keepApltv = Extra(e, "apl_keep_apltv");
             if (!string.IsNullOrEmpty(keepApltv)) { idleApps.KeepApltv = keepApltv == "1"; MemoryGuard.KeepApltv = keepApltv == "1"; }
             if (action == "stay") return;                  // started by the launcher, to be ready
@@ -224,6 +229,7 @@ namespace APL
             string front = FullscreenApp();
             idleApps.Front(front);
             memoryGuard?.FrontChanged();
+            Game?.Front(front);
             if (samsungHomeWanted)
             {
                 if (IsSamsungHome(front)) return;          // the one the tile opened

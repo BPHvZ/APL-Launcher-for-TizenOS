@@ -29,7 +29,9 @@
     var ROOT_ROWS = { "tv:backlight": 1, "tv:contrast": 1, "tv:sharpness": 1, "tv:color": 1, "tvmode:": 1 };
     function samsungOnly(item) {
         // Free Up Memory and Close Unused Apps: the launcher's service does them on a rooted TV
-        var rootedHere = P.rooted && ((item.type === "action" && item.label === t("Free Up Memory")) || (item.type === "toggle" && item.key === "idleClose"));
+        // (1.3.16) and Keep APL TV Open (#88), which the same service follows
+        var rootedHere = P.rooted && ((item.type === "action" && item.label === t("Free Up Memory")) ||
+                                      (item.type === "toggle" && (item.key === "idleClose" || item.key === "keepApltv")));
         if (rootedHere) return false;
         if (item.vetro === true) return true;
         // Home in APL TV and At Power-On: LG's Home is the launcher's Home page only on a rooted TV (webos/root/home)
