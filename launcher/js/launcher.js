@@ -617,7 +617,7 @@
         /* (1.3.16) A weak graphics chip (android.js lightGpu) and a pane not made yet: the picture goes up first and
            the pane, the drawer's blur and the neighbours' panes are made once its fade is over. Made before, their
            canvas work and JPEG encoding (toBlob) ran on the page's thread just as the fade started: frames 4 to 7
-           refreshes late on a TCL (Mali-470). The dock keeps its own tint meanwhile (glass.js veil). */
+           refreshes late on a TCL (Mali-470). The dock's glass catches up with the picture a moment later. */
         if (APL.platform && APL.platform.lightGpu && APL.glass && APL.glass.ready && !APL.glass.ready(image)) {
             showLayer(layer, app);
             global.setTimeout(then, FADE_MS + 120);
