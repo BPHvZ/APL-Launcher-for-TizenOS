@@ -172,6 +172,9 @@ namespace APL
             if (!string.IsNullOrEmpty(idle)) idleApps.Configure(idle);
             string apps = Extra(e, "apl_apps");
             if (!string.IsNullOrEmpty(apps)) idleApps.HomeApps(apps);
+            // (1.3.16) Keep APL TV Open (#88): out of Close Unused Apps, and out of the memory manager's killer
+            string keepApltv = Extra(e, "apl_keep_apltv");
+            if (!string.IsNullOrEmpty(keepApltv)) { idleApps.KeepApltv = keepApltv == "1"; MemoryGuard.KeepApltv = keepApltv == "1"; }
             if (action == "stay") return;                  // started by the launcher, to be ready
             if (action == "samsung_home") { OpenSamsungHome(); return; }
             if (action == "open") { panel.Open(); return; }

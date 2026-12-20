@@ -34,6 +34,7 @@ object Link {
         val idleClose = (b?.getString("idleClose") ?: "") != "0"
         val playPause = b?.getString("pauseKey") == "playpause"
         val apltvHome = (b?.getString("apltvHome") ?: "") != "0"     // Home in APL TV: its own Home page first
+        val keepApltv = (b?.getString("keepApltv") ?: "") != "0"     // (1.3.16) APL TV never closed after 10 min (#88)
     }
     fun state(ctx: Context) = State(call(ctx, "state"))
 

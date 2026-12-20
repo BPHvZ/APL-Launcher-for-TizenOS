@@ -18,6 +18,10 @@ namespace APL
         private const uint EveryMs = 60000;
         private const uint AfterChangeMs = 3000;
         private static readonly string[] Ours = { "APLauncher.Home", "APLauncher.Overlay", "apl.launcher.overlay" };
+        /// <summary>(1.3.16) Keep APL TV Open (#88): APL TV gets the same exclusion, so it is not among the first apps
+        /// the screen closes when memory runs short. Turned off, a running APL TV keeps it until it closes.</summary>
+        internal static volatile bool KeepApltv = true;
+        private const string Apltv = "APLTVMedia.TV";
         private const string Done = "/tmp/apl-memory-excluded";
 
         private Timer timer, soon;
@@ -50,7 +54,7 @@ namespace APL
             try
             {
                 // Prints "<app> <pid>" for each process it has just excluded, nothing when all were already
-                string cmd = "S=$(app_launcher -S 2>/dev/null); touch " + Done + "; for a in " + string.Join(" ", Ours) + "; do " +
+                string cmd = "S=$(app_launcher -S 2>/dev/null); touch " + Done + "; for a in " + string.Join(" ", Ours) + (KeepApltv ? " " + Apltv : "") + "; do " +
                     "p=$(echo \"$S\" | awk -v a=$a '$1==a {print $2}' | tr -d '()'); [ -n \"$p\" ] || continue; " +
                     "grep -q -x \"$a $p\" " + Done + " && continue; " +
                     "dbus-send --system --print-reply --dest=org.tizen.resourced /Org/Tizen/ResourceD/Process " +

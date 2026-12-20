@@ -301,6 +301,9 @@
                     APL.t("Adds a Home app. Paste a long-lived access token into the connect screen once, on the TV (Profile, Security, Long-lived access tokens), and the tile opens it from then on. Nothing to set on the PC.")),
                 vetro(toggle(APL.t("Close Unused Apps"), "idleClose",
                     APL.t("An app left in the background for more than 10 minutes closes on its own, TizenTube included: the screen keeps its memory and stays smooth. The app in front is never closed, nor are the Home Screen, the TV inputs and AirPlay."))),
+                // (1.3.16) APL TV comes back at once from the launcher instead of starting over (#88)
+                vetro(toggle(APL.t("Keep APL TV Open"), "keepApltv",
+                    APL.t("APL TV stays open behind the launcher, so it comes back at once where you left it. Close Unused Apps and Free Up Memory leave it alone. It keeps about 150 MB of memory."))),
                 vetro(action(APL.t("Free Up Memory"), function () { APL.freeMemory(); },
                     APL.t("Closes the apps left open behind the launcher (Netflix, Disney+, Samsung's YouTube…). They reopen normally, but start over from the beginning. TizenTube stays ready."), "reset"))
             ], APL.t("Artwork found online, apps left open, memory.")),

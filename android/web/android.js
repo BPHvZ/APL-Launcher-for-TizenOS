@@ -768,8 +768,9 @@
         B.setNativePref("catchHome", sys.pref("catchHome") ? "1" : "0");
         B.setNativePref("apltvHome", sys.pref("apltvHome") !== false ? "1" : "0");
         B.setNativePref("startApp", sys.pref("startApp") === "apltv" ? "apltv" : "launcher");
+        B.setNativePref("keepApltv", sys.pref("keepApltv") !== false ? "1" : "0");     // (1.3.16) #88
     }
-    ["pauseKey", "idleClose", "homeReturn", "catchHome", "apltvHome", "startApp"].forEach(function (k) { sys.onPref(k, syncNative); });
+    ["pauseKey", "idleClose", "homeReturn", "catchHome", "apltvHome", "startApp", "keepApltv"].forEach(function (k) { sys.onPref(k, syncNative); });
     syncNative();
 
     /* ---------- the apps ---------- */
@@ -820,7 +821,9 @@
     listen("packages", function () { if (pkgListener && pkgListener.oninstalled) pkgListener.oninstalled(); });
 
     function freeMemory() {
-        var ids = ((APL.allApps && APL.allApps()) || []).filter(function (a) { return !a.virtual; }).map(function (a) { return a.id; });
+        // (1.3.16) not APL TV with Keep APL TV Open (#88)
+        var keepTv = sys.pref("keepApltv") !== false;
+        var ids = ((APL.allApps && APL.allApps()) || []).filter(function (a) { return !a.virtual && !(keepTv && a.id === "com.knikt.apltv"); }).map(function (a) { return a.id; });
         var r = json(B.freeMemory(JSON.stringify(ids)), {});
         // Android doesn't say which of them were open: what was freed tells
         toast(r.freed > 0 ? T("{mb} MB freed", { mb: r.freed }) : T("Nothing to free: the apps in the background were already closed."), true);
@@ -1155,6 +1158,9 @@
             if (info.canClose) {
                 apps.children.push({ type: "toggle", label: T("Close Unused Apps"), key: "idleClose",
                     desc: T("An app left in the background for more than 10 minutes is closed by Android (through the remote buttons, Accessibility). The app in front, music playing in the background and the launcher are never closed.") });
+                // (1.3.16) #88
+                apps.children.push({ type: "toggle", label: APL.t("Keep APL TV Open"), key: "keepApltv",
+                    desc: T("APL TV stays open behind the launcher, so it comes back at once where you left it. Close Unused Apps and Free Up Memory leave it alone.") });
                 apps.children.push(action(T("Free Up Memory"), freeMemory,
                     T("Asks Android to close the apps left in the background. They reopen normally, but start over from the beginning."), "reset"));
             }

@@ -181,10 +181,13 @@ class KeyService : AccessibilityService() {
     /* ---------- Close Unused Apps ---------- */
     private fun closeIdle() {
         // Android 14 lets an app close only its own processes (tried: "Invalid packageName"): root's job there
-        if (Build.VERSION.SDK_INT >= 34 || !Link.state(this).idleClose) return
+        val st = Link.state(this)
+        if (Build.VERSION.SDK_INT >= 34 || !st.idleClose) return
         val now = SystemClock.uptimeMillis()
         val am = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-        val old = leftAt.filter { now - it.value > IDLE_MS && it.key != front && it.key != Link.LAUNCHER && it.key != packageName && !homes.contains(it.key) }.keys
+        // (1.3.16) not APL TV with Keep APL TV Open (#88): it comes back at once from the launcher
+        val old = leftAt.filter { now - it.value > IDLE_MS && it.key != front && it.key != Link.LAUNCHER && it.key != packageName && !homes.contains(it.key) &&
+                                  !(st.keepApltv && it.key == Link.APLTV) }.keys
         for (pkg in old) {
             leftAt.remove(pkg)
             try { am.killBackgroundProcesses(pkg); Log.i(Link.TAG, "closed after 10 min in the background: $pkg") } catch (e: Exception) {}

@@ -70,6 +70,7 @@
         continueStyle: "cards",     // Continue Watching: "cards" over the Top Shelf | "wall" (the Top Shelf itself) | "off" (#56)
         homeAppSaved: null,         // { home, autostart } before "Start on APL Launcher", put back when it is turned off
         idleClose: true,            // an app left in the background for 10 min is closed (overlay/IdleApps.cs)
+        keepApltv: true,            // (1.3.16) APL TV stays open behind the launcher: not closed by Close Unused Apps nor Free Up Memory (#88)
         pauseKey: "controlcenter",  // ⏯ in an app: "controlcenter" | "playpause", the app's own (overlay/Program.cs)
         startApp: "launcher",       // at power-on: "launcher" | "apltv" (APL Boot on Samsung, LG's Home page, MainActivity on Android)
         apltvHome: true,            // Home in APL TV: APL TV's Home page first, then the launcher (overlay/Program.cs, KeyService.kt, LG's Home page)

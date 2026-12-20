@@ -1498,6 +1498,7 @@
     /* Settings › Apps: closes the apps left open behind the launcher. Only Home Screen apps
        and the big video apps: never a screen service. TizenTube stays ready (20 s from cold). */
     var KEEP_OPEN = /^(APLauncher\.|apl\.launcher\.|xvvl3S1bvH\.|xvvl3S1TT1\.|vetrotvapp)/;
+    var APLTV_ID = /^(APLTVMedia\.|com\.knikt\.apltv$)/;
     var VIDEO_APPS = ["org.tizen.netflix-app", "org.tizen.primevideo", "HEPsqFNie0.tvplusstandalone"];   // their tile carries a different id
     function memoryLeft() {
         if (APL.sys.memoryLeft) return APL.sys.memoryLeft();        // LG (webos-system.js)
@@ -1506,7 +1507,9 @@
     APL.freeMemory = function () {
         return APL.sys.runningApps().then(function (ids) {
             var known = allApps.filter(function (a) { return !a.virtual; }).map(function (a) { return a.id; }).concat(VIDEO_APPS);   // not Samsung's YouTube: it comes back by itself within 25 s
-            var open = ids.filter(function (id) { return known.indexOf(id) !== -1 && !KEEP_OPEN.test(id); });
+            // (1.3.16) APL TV too, unless Keep APL TV Open is off (#88)
+            var keepTv = APL.sys.pref("keepApltv") !== false;
+            var open = ids.filter(function (id) { return known.indexOf(id) !== -1 && !KEEP_OPEN.test(id) && !(keepTv && APLTV_ID.test(id)); });
             if (!open.length) { toast(APL.t("No apps to close"), true); return; }
             return memoryLeft().then(function (before) {
                 var cmd = open.map(function (id) { return "app_launcher -k " + id + " >/dev/null 2>&1"; }).join("; ") + "; sleep 1";
