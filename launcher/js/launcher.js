@@ -1456,6 +1456,9 @@
             done = true;
             (id ? APL.launchApp(id) : APL.launchTizenTube()).catch(function (err) { hideVeil(); toast(err.message || APL.t("Couldn't open the app")); });
         }
+        // (1.3.16) TizenTube's own app opens in YouTube's native player, and APL.launchApp sorts out the one that is
+        // running itself (apps.js, nativeTube): closing it here would start TizenTube over every time
+        if (id && TUBE_APP.test(id)) { go(); return; }
         // Most of the time Samsung's YouTube isn't running: nothing to close, TizenTube opens right away
         APL.sys.runningApps().then(function (ids) {
             var open = SAMSUNG_YOUTUBE.filter(function (a) { return ids.indexOf(a) !== -1; });
