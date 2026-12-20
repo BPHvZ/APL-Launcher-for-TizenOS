@@ -73,6 +73,30 @@ namespace APL.Setup
             catch (Exception ex) { Log.Error("setup-lg-home.txt", ex); }
         }
 
+        /// <summary>(1.3.16) vetro-port.txt: the port typed in Setup for Vetro (#75), tried first next time; 0 when none.</summary>
+        internal static int VetroPort()
+        {
+            try
+            {
+                string f = Path.Combine(Dir, "vetro-port.txt");
+                int p;
+                return File.Exists(f) && int.TryParse(File.ReadAllText(f).Trim(), out p) && Vetro.ValidPort(p) ? p : 0;
+            }
+            catch { return 0; }
+        }
+
+        internal static void SaveVetroPort(int p)
+        {
+            try
+            {
+                Directory.CreateDirectory(Dir);
+                string f = Path.Combine(Dir, "vetro-port.txt");
+                if (Vetro.ValidPort(p)) File.WriteAllText(f, p.ToString());
+                else if (File.Exists(f)) File.Delete(f);
+            }
+            catch (Exception ex) { Log.Error("vetro-port.txt", ex); }
+        }
+
         internal static string TvIp()
         {
             try

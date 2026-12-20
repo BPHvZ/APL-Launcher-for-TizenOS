@@ -43,6 +43,9 @@ namespace APL.Setup
                                                      8000, 8008, 8081, 8800, 8899, 9001, 9098, 10099 };   // 8000: #75
         private static int port = DefaultPort;
         internal static int Port { get { return port; } }
+        /// <summary>(1.3.16) A port typed in Setup when the search did not find Vetro (#75), asked first; 0 when none.</summary>
+        internal static int TypedPort;
+        internal static bool ValidPort(int p) { return p >= 1024 && p <= 65535 && p != 8001 && p != 8002; }
 
         /// <summary>The chosen screen's Vetro port, for the links and the scripts, which read it from APL_VETRO_PORT
         /// (lib.ps1, Get-VetroPort); the consoles started from Tools inherit it too.</summary>
@@ -155,7 +158,7 @@ namespace APL.Setup
         internal static async Task<VetroInfo> StatusAsync(string ip, int timeoutMs, CancellationToken cancel, bool otherPorts = false)
         {
             if (!otherPorts) return await StatusOnAsync(ip, DefaultPort, timeoutMs, cancel).ConfigureAwait(false);
-            var ports = new[] { DefaultPort }.Concat(UsualPorts).ToArray();
+            var ports = (ValidPort(TypedPort) ? new[] { TypedPort, DefaultPort } : new[] { DefaultPort }).Concat(UsualPorts).Distinct().ToArray();
             VetroInfo[] found = await Task.WhenAll(ports.Select(p => StatusOnAsync(ip, p, timeoutMs, cancel))).ConfigureAwait(false);
             return found.FirstOrDefault(f => f != null);
         }
@@ -182,7 +185,7 @@ namespace APL.Setup
                         object json;
                         if (body.Length > 200000 || !Json.TryParse(body, out json) || !(json is Dictionary<string, object>)) return null;
                         object agent = Json.Get(json, "agent"), app = Json.Get(json, "app");
-                        // Another port could be any app's: only Vetro's own fields count there
+                        // Another port could be any app's: only Vetro's own fields count there (a port typed in Setup too)
                         if (onPort != DefaultPort && !(agent is Dictionary<string, object>) && !(app is Dictionary<string, object>)) return null;
                         var info = new VetroInfo { Ip = ip.Trim(), Port = onPort, Version = Json.Str(json, "version") ?? Json.Str(app, "version") };
                         if (agent is Dictionary<string, object> && Json.Get(agent, "connected") is bool)

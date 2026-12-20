@@ -98,36 +98,46 @@ var PORT_FILES = [(process.env.HOME || "/home/owner") + "/apps_rw/APLauncher/dat
 var USUAL_PORTS = [8098, 8100, 8097, 9000, 9099, 8090, 8088, 8080, 8888, 9090, 8199, 18099,
                    8000, 8008, 8081, 8800, 8899, 9001, 9098, 10099];   // the same as APL Launcher Setup (installer/Vetro.cs); 8000: #75
 var PROBE_CONNECT_MS = 1500, PROBE_ANSWER_MS = 3000, PORT_RETRY_MS = 30000, MAX_PROBES = 64;
+/* (1.3.16) "8000 fixed" in the file: the port chosen in the launcher's Settings (Vetro Port), used without a search
+   (#75). portHint: the one APL Launcher Setup found from the PC, tried right after the usual port. */
+var portFixed = false, portHint = 0;
 var savedPort = rememberedPort() || DEFAULT_PORT, vetroPort = savedPort;
-var portHow = vetroPort === DEFAULT_PORT ? "default" : "remembered", portProblem = "";
-var portChecked = false, portWaiting = null, nextPortCheck = 0;
+var portHow = portFixed ? "chosen in Settings" : vetroPort === DEFAULT_PORT ? "default" : "remembered", portProblem = "";
+var portChecked = portFixed, portWaiting = null, nextPortCheck = 0;
 
 function validPort(p) { return p >= 1024 && p <= 65535 && NOT_VETRO.indexOf(p) < 0; }
 function rememberedPort() {
     for (var i = 0; i < PORT_FILES.length; i++) {
-        try { var p = parseInt(fs.readFileSync(PORT_FILES[i], "utf8"), 10); if (validPort(p)) return p; } catch (e) {}
+        try {
+            var text = String(fs.readFileSync(PORT_FILES[i], "utf8")), p = parseInt(text, 10);
+            if (validPort(p)) { portFixed = /\bfixed\b/.test(text); return p; }
+        } catch (e) {}
     }
     return 0;
 }
-/* The usual port leaves no file behind. */
-function rememberPort(p) {
-    if (p === savedPort) return;
+/* The usual port leaves no file behind, unless it was chosen. */
+function rememberPort(p, fixed) {
+    if (p === savedPort && !!fixed === portFixed) return;
     savedPort = p;
+    portFixed = !!fixed;
     for (var i = 0; i < PORT_FILES.length; i++) {
         try {
-            if (p === DEFAULT_PORT) { try { fs.unlinkSync(PORT_FILES[i]); } catch (e) {} continue; }
-            fs.writeFileSync(PORT_FILES[i], String(p));
+            if (p === DEFAULT_PORT && !fixed) { try { fs.unlinkSync(PORT_FILES[i]); } catch (e) {} continue; }
+            fs.writeFileSync(PORT_FILES[i], String(p) + (fixed ? " fixed" : ""));
             return;
         } catch (e) {}
     }
 }
 
-/* Vetro's /status: its build ("app", with its version) and its root agent ("agent"). */
-function isVetro(text) {
+/* Vetro's /status: its build ("app") or its root agent ("agent"), as APL Launcher Setup reads it
+   (installer/Vetro.cs). (1.3.16) "app" without a version counts too: Setup found Vetro on 8000 where this service
+   did not (#75). With pairing on, Vetro answers 401 and says so. */
+function isVetro(text, status) {
+    if (status === 401) return /vetro|pair/i.test(String(text || ""));
     try {
         var j = JSON.parse(text);
         return !!j && typeof j === "object" &&
-               ((!!j.app && typeof j.app === "object" && !!j.app.version) || (!!j.agent && typeof j.agent === "object"));
+               ((!!j.app && typeof j.app === "object") || (!!j.agent && typeof j.agent === "object"));
     } catch (e) { return false; }
 }
 
@@ -146,7 +156,7 @@ function probe(host, port, done) {
         req = http.request({ host: host, port: port, path: "/status", method: "GET" }, function (res) {
             var chunks = [], size = 0;
             res.on("data", function (c) { size += c.length; if (size > 262144) finish("other"); else chunks.push(c); });
-            res.on("end", function () { finish(isVetro(Buffer.concat(chunks).toString("utf8")) ? "vetro" : "other"); });
+            res.on("end", function () { finish(isVetro(Buffer.concat(chunks).toString("utf8"), res.statusCode) ? "vetro" : "other"); });
         });
     } catch (e) { done("blocked"); return; }
     req.on("error", function (e) { finish(e && e.code === "ECONNREFUSED" ? "refused" : "blocked"); });
@@ -174,7 +184,10 @@ function listeningPorts() {
     return ports.sort(function (a, b) { return a - b; });
 }
 
-/* Probes ports at once on one address: done(the ports that answered like Vetro, how many were tried, where they came from). */
+/* Probes ports at once on one address: done(the ports that answered like Vetro, how many were tried, where they came from).
+   (1.3.16) The ports where another web server answered are kept for the log and About (portOthers): the next
+   report says whether Vetro's port was among them (#75). */
+var portOthers = [];
 function probeAll(host, exclude, done, list) {
     var ports = list || listeningPorts(), from = list ? "usual ports" : "open ports";
     if (!ports.length) { ports = USUAL_PORTS; from = "usual ports"; }
@@ -184,6 +197,7 @@ function probeAll(host, exclude, done, list) {
     ports.forEach(function (p) {
         probe(host, p, function (kind) {
             if (kind === "vetro") vetros.push(p);
+            else if (kind === "other" && portOthers.indexOf(p) < 0 && portOthers.length < 12) portOthers.push(p);
             if (--left === 0) done(vetros.sort(function (a, b) { return a - b; }), ports.length, from);
         });
     });
@@ -194,12 +208,14 @@ function probeAll(host, exclude, done, list) {
 function checkPort(done) {
     var t0 = Date.now(), tried = [vetroPort];
     function found(p, how) {
+        if (portFixed) { done(); return; }                  // chosen in Settings meanwhile: that one stays
         if (p !== vetroPort || how.indexOf("found") === 0) note("Vetro on port " + p + " (" + how + ", " + (Date.now() - t0) + " ms)");
         vetroPort = p; portHow = how; portProblem = ""; portChecked = true;
-        rememberPort(p);
+        rememberPort(p, false);
         done();
     }
     function gaveUp(why) {
+        if (portOthers.length) why += " (a web server, not Vetro, on " + portOthers.slice(0, 6).join(", ") + ")";
         portProblem = why;
         noteOnce("port", "Vetro's port: " + why);
         nextPortCheck = Date.now() + PORT_RETRY_MS;
@@ -225,9 +241,16 @@ function checkPort(done) {
             if (kind === "blocked") { onHost(i + 1); return; }
             if (kind === "vetro") { found(vetroPort, portHow); return; }
             var why = (kind === "refused" ? "nothing on " : "another app on ") + vetroPort;
-            if (vetroPort === DEFAULT_PORT) { scan(host, why); return; }
+            portOthers = [];
+            // (1.3.16) the port APL Launcher Setup found, before the search
+            function hinted() {
+                if (!portHint || tried.indexOf(portHint) >= 0) { scan(host, why); return; }
+                tried.push(portHint);
+                probe(host, portHint, function (k) { if (k === "vetro") found(portHint, "found by APL Launcher Setup"); else scan(host, why); });
+            }
+            if (vetroPort === DEFAULT_PORT) { hinted(); return; }
             tried.push(DEFAULT_PORT);
-            probe(host, DEFAULT_PORT, function (k) { if (k === "vetro") found(DEFAULT_PORT, "default"); else scan(host, why); });
+            probe(host, DEFAULT_PORT, function (k) { if (k === "vetro") found(DEFAULT_PORT, "default"); else hinted(); });
         });
     })(0);
 }
@@ -235,7 +258,7 @@ function checkPort(done) {
 /* Runs fn once Vetro's port is known: checked once per run, and again after Vetro could not be reached
    (at most every 30 s while it is not found). */
 function withPort(fn) {
-    if (portChecked || Date.now() < nextPortCheck) { fn(); return; }
+    if (portFixed || portChecked || Date.now() < nextPortCheck) { fn(); return; }
     if (portWaiting) { portWaiting.push(fn); return; }
     portWaiting = [fn];
     checkPort(function () {
@@ -310,7 +333,8 @@ function onMessage(data, attached) {
     // gets nothing (or cannot answer) from one that cannot reach Vetro, and which addresses failed how (#21)
     if (/^\/bridge-info(\?|$)/.test(path)) {
         var info = { bridge: "web", hosts: HOSTS, using: HOSTS[hostIndex], reached: reached, errors: hostErrors, route: route,
-                     port: vetroPort, portHow: portChecked ? portHow : "not checked yet", portProblem: portProblem };
+                     port: vetroPort, portHow: portChecked ? portHow : "not checked yet", portProblem: portProblem,
+                     portFixed: portFixed, portHint: portHint };
         // ?scan=1: every open port tried as Vetro would be, to check the search on a screen (nothing is changed)
         if (!/[?&]scan=1/.test(path)) { answer(id, 200, JSON.stringify(info), attached); return; }
         var t0 = Date.now();
@@ -318,6 +342,24 @@ function onMessage(data, attached) {
             info.scan = { vetro: vetros, tried: count, from: from, ms: Date.now() - t0 };
             answer(id, 200, JSON.stringify(info), attached);
         });
+        return;
+    }
+    // (1.3.16) Settings › Vetro Port: { port: the chosen one, or 0 to look for it again, hint: APL Launcher Setup's } (#75)
+    if (/^\/vetro-port(\?|$)/.test(path)) {
+        var asked = {};
+        try { asked = JSON.parse(body || "{}") || {}; } catch (e) {}
+        var chosen = parseInt(asked.port, 10), hint = parseInt(asked.hint, 10);
+        portHint = validPort(hint) ? hint : 0;
+        if (validPort(chosen)) {
+            if (!portFixed || chosen !== vetroPort) note("Vetro's port chosen in Settings: " + chosen);
+            vetroPort = chosen; portHow = "chosen in Settings"; portProblem = ""; portChecked = true;
+            rememberPort(chosen, true);
+        } else if (portFixed) {
+            note("Vetro's port: automatic again");
+            rememberPort(DEFAULT_PORT, false);
+            vetroPort = DEFAULT_PORT; portHow = "default"; portChecked = false; nextPortCheck = 0;
+        }
+        answer(id, 200, JSON.stringify({ port: vetroPort, fixed: portFixed }), attached);
         return;
     }
     // Apple's Aerial videos: the relay below is opened, and its port given back

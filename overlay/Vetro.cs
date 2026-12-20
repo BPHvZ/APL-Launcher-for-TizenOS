@@ -83,7 +83,8 @@ namespace APL
         private static async Task<TcpClient> Connect()
         {
             var hosts = Hosts();
-            int port = VetroPort.Current(Hosts);          // 8099, or the port Vetro was built with (VetroPort.cs)
+            // 8099, or the port Vetro was built with (VetroPort.cs); (1.3.16) after the search when one is running, 3 s at most (#75)
+            int port = await VetroPort.Ready(Hosts, TimeSpan.FromSeconds(3));
             int start = Volatile.Read(ref hostIndex);
             Exception last = null;
             for (int tries = 0; tries < hosts.Count; tries++)

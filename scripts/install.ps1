@@ -115,6 +115,20 @@ if (-not (Test-Path $keysFile)) {
     Copy-Item $keysFile $keysSaved -Force
     Write-Host (Tr "        Keys already saved." "        Clés déjà enregistrées.") -ForegroundColor Green
 }
+# (1.3.16) Vetro's port when Setup found it on another one than 8099: the launcher's service on the screen tries it
+# first (launcher/js/system.js hintPort, #75); the usual port leaves nothing in the file
+$keysText = [IO.File]::ReadAllText($keysFile)
+$vetroHint = if ("$env:APL_VETRO_PORT" -match '^\d{4,5}$') { [int]$env:APL_VETRO_PORT } else { 0 }
+if ($vetroHint -and $vetroHint -ne 8099) {
+    if ($keysText -match 'vetroPort\s*:\s*\d+') { $keysText = $keysText -replace 'vetroPort\s*:\s*\d+', "vetroPort: $vetroHint" }
+    else { $keysText = $keysText -replace '(\S)\s*\};\s*$', "`$1,`r`n    vetroPort: $vetroHint`r`n};`r`n" }
+} else {
+    $keysText = $keysText -replace ',?\s*vetroPort\s*:\s*\d+', ''
+}
+if ($keysText -ne [IO.File]::ReadAllText($keysFile)) {
+    [IO.File]::WriteAllText($keysFile, $keysText, (New-Object Text.UTF8Encoding($false)))
+    Copy-Item $keysFile $keysSaved -Force
+}
 # Fanart.tv key (HD logos and backgrounds for movies and shows): asked only once
 $keysText = [IO.File]::ReadAllText($keysFile)
 if ($keysText -notmatch 'fanart\s*:') {

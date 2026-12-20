@@ -73,6 +73,7 @@
         pauseKey: "controlcenter",  // ⏯ in an app: "controlcenter" | "playpause", the app's own (overlay/Program.cs)
         startApp: "launcher",       // at power-on: "launcher" | "apltv" (APL Boot on Samsung, LG's Home page, MainActivity on Android)
         apltvHome: true,            // Home in APL TV: APL TV's Home page first, then the launcher (overlay/Program.cs, KeyService.kt, LG's Home page)
+        vetroPort: 0,               // (1.3.16) Vetro's port chosen in Settings, 0 = found on its own (#75)
         language: "auto"            // "auto" (screen language) | "en" | "fr" | "ms" | "pl" | "tr" | "pt" | "de" | "es": read at start-up by i18n.js
     };
     /* OLED panels, told by the model the screen reports: the S8x / S9x TVs from 2022 on, whatever the
@@ -689,9 +690,31 @@
        finds it on its own (bridge/service.js, overlay/VetroPort.cs); the launcher learns it from /status, where
        Vetro gives a port that is not the usual one, and keeps it for the direct calls and icons. */
     var VETRO_PORT_KEY = "apl.vetroPort";
-    var vetroPortNum = (function () { var p = parseInt(load(VETRO_PORT_KEY, 0), 10); return p >= 1024 && p <= 65535 ? p : 8099; })();
+    function okPort(p) { return p >= 1024 && p <= 65535 && p !== 8001 && p !== 8002; }
+    /* (1.3.16) A port chosen in Settings › Support › About This Screen › Vetro Port: used as it is, no search (#75,
+       Vetro on 8000 never found). The one APL Launcher Setup found from the PC (js/keys.local.js vetroPort) is only
+       tried first when the search starts. */
+    function fixedPort() { var p = parseInt(pref("vetroPort"), 10); return okPort(p) ? p : 0; }
+    function hintPort() { var p = parseInt(global.APL_KEYS && global.APL_KEYS.vetroPort, 10); return okPort(p) ? p : 0; }
+    var vetroPortNum = (function () { var p = parseInt(load(VETRO_PORT_KEY, 0), 10); return fixedPort() || (okPort(p) ? p : 8099); })();
     function vetroUrl(path) { return "http://127.0.0.1:" + vetroPortNum + (path || ""); }
+    /* Tells the bridge (bridge/service.js, the .NET bridge) the fixed port, or 0 to look for it again: it keeps it
+       in the data folder, where APL Overlay reads it too (overlay/VetroPort.cs). */
+    var PORT_TOLD = "apl.vetroPortTold";        // the bridge still has to hear of a change (not in the settings copy)
+    function sendPort() {
+        var p = fixedPort();
+        if (PREVIEW || P || !tz) return Promise.resolve(false);
+        vetroPortNum = p || (function () { var q = parseInt(load(VETRO_PORT_KEY, 0), 10); return okPort(q) ? q : 8099; })();
+        aliveAt = 0;
+        return bridgeRequest("POST", "/vetro-port", JSON.stringify({ port: p, hint: hintPort() }), 15000).then(function (r) {
+            var ok = r.status < 400;
+            // Automatic and heard: nothing to tell at the next start any more
+            if (ok && !p) { try { global.localStorage.removeItem(PORT_TOLD); } catch (e) {} }
+            return ok;
+        }, function () { return false; });
+    }
     function notePort(s) {
+        if (fixedPort()) return;
         if (!s || !s.app || typeof s.app !== "object" || !s.app.version) return;
         var p = parseInt(s.app.port, 10) || 8099;
         if (p === vetroPortNum || p < 1024 || p > 65535) return;
@@ -831,8 +854,14 @@
                                         function () { return false; })
             .then(function (ok) { alive = ok; aliveAt = Date.now(); return ok; });
     }
-    // Bridge started early: Control Center and Settings respond right away
-    if (!PREVIEW && !P) setTimeout(function () { vetroAlive(); }, 4000);
+    // Bridge started early: Control Center and Settings respond right away; (1.3.16) the port chosen first (#75)
+    if (!PREVIEW && !P) setTimeout(function () {
+        (fixedPort() || hintPort() || load(PORT_TOLD, 0) ? sendPort() : Promise.resolve()).then(function () { vetroAlive(); });
+    }, 4000);
+    onPref("vetroPort", function () {
+        try { global.localStorage.setItem(PORT_TOLD, "1"); } catch (e) {}
+        sendPort();
+    });
 
     /* Apple's Aerial videos (screensaver.js): Apple's server is https only since December 2026, with a
        certificate the screens don't know. The launcher's service on the screen relays them (LG: webos/service/
@@ -872,13 +901,15 @@
                 // Vetro answers but runs nothing (an S95C on Tizen 9, Reddit): most often its root agent is not
                 // connected, which Vetro says ("no root agent connected"). Shown as it is.
                 var port = (info && info.port) || vetroPortNum;
+                // (1.3.16) and why the search for Vetro's port failed, with the ports where another web server answered (#75)
                 return (ok ? APL.t("Through the bridge") : APL.t("Bridge: Vetro refused")) + " (" + (Date.now() - t0) + " ms" +
                        (info && info.reached ? ", " + info.reached : "") + (port !== 8099 ? ", " + APL.t("port {port}", { port: port }) : "") +
-                       (!ok && why ? ", " + why : "") + ")";
+                       (!ok && why ? ", " + why : "") + (!ok && info && info.portProblem ? ", " + String(info.portProblem).slice(0, 120) : "") + ")";
             }, function () {
                 // The bridge answers but Vetro doesn't: the addresses it tried and how they failed
                 var tried = [];
                 if (info && info.errors) Object.keys(info.errors).forEach(function (h) { tried.push(h + " " + info.errors[h]); });
+                if (info && info.portProblem) tried.push(String(info.portProblem).slice(0, 120));
                 return APL.t("Bridge works, Vetro unreachable") + (tried.length ? ": " + tried.join(" · ") : "");
             });
         }, function (e) {

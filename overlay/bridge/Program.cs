@@ -42,6 +42,7 @@ namespace APL.Bridge
         private static readonly TimeSpan IdleAfter = TimeSpan.FromMinutes(15);
         private static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(5);
         private static readonly TimeSpan RelayTimeout = TimeSpan.FromSeconds(150), ShellTimeout = TimeSpan.FromSeconds(20);
+        private static readonly TimeSpan PortSearch = TimeSpan.FromSeconds(12);   // (1.3.16) the longest a request waits for Vetro's port
         private static readonly Regex Allowed = new Regex(@"^/(status|screen|tv-settings|tv-menu|exec|components/action|control|apps|remap|quick)(/|\?|$)");
 
         // Going to sleep, the screen hides the launcher and sets memory/pm/state (1 = on); about 17 s
@@ -142,6 +143,37 @@ namespace APL.Bridge
             StopLater();
             string id = Item(e.Message, "id"), method = Item(e.Message, "method"), path = Item(e.Message, "path"), body = Item(e.Message, "body");
             if (method.Length == 0) method = "GET";
+            // (1.3.16) Settings › Vetro Port: { port: the chosen one, or 0 to look for it again, hint: APL Launcher
+            // Setup's } (#75). Kept in the data folder, where APL Overlay reads it too (overlay/VetroPort.cs).
+            if (Regex.IsMatch(path, @"^/vetro-port(\?|$)"))
+            {
+                int chosen = 0, hint = 0;
+                try
+                {
+                    using (var doc = JsonDocument.Parse(body.Length > 0 ? body : "{}"))
+                    {
+                        JsonElement v;
+                        if (doc.RootElement.TryGetProperty("port", out v) && v.ValueKind == JsonValueKind.Number) chosen = v.GetInt32();
+                        if (doc.RootElement.TryGetProperty("hint", out v) && v.ValueKind == JsonValueKind.Number) hint = v.GetInt32();
+                    }
+                }
+                catch (Exception) { }
+                APL.VetroPort.Choose(chosen, hint);
+                Answer(id, 200, APL.VetroPort.Describe());
+                return;
+            }
+            // (1.3.16) Settings › About › Link to Vetro: answered here, without Vetro, with the port and why the search
+            // failed, as the web bridge does (launcher/bridge/service.js); it said "not relayed" before
+            if (Regex.IsMatch(path, @"^/bridge-info(\?|$)"))
+            {
+                APL.VetroPort.Current(Hosts);
+                var hosts = Hosts();
+                int at = Volatile.Read(ref hostIndex);
+                string info = APL.VetroPort.Describe();
+                Answer(id, 200, "{\"bridge\":\"dotnet\",\"hosts\":[" + string.Join(",", hosts.Select(h => "\"" + JsonText(h) + "\"")) + "]," +
+                                "\"using\":\"" + JsonText(hosts.Count > 0 ? hosts[at % hosts.Count] : "") + "\"," + info.Substring(1));
+                return;
+            }
             // Apple's Aerial videos: the relay below is opened, and its port given back
             if (Regex.IsMatch(path, @"^/aerial-relay(\?|$)"))
             {
@@ -412,7 +444,9 @@ namespace APL.Bridge
         private static async Task<(int, string)> Vetro(string method, string path, string body, TimeSpan timeout)
         {
             var hosts = Hosts();
-            int vetroPort = APL.VetroPort.Current(Hosts);     // 8099, or the port Vetro was built with (overlay/VetroPort.cs)
+            // 8099, or the port Vetro was built with (overlay/VetroPort.cs); (1.3.16) once the search is over, not
+            // before: the first request went to 8099 while the search found 8000 a moment later (#75)
+            int vetroPort = await APL.VetroPort.Ready(Hosts, PortSearch);
             int start = Volatile.Read(ref hostIndex);
             string lastError = "";
             for (int tries = 0; tries < hosts.Count; tries++)

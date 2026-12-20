@@ -359,6 +359,10 @@
                     info(APL.t("IP Address"), function () { return sys.network().ip; }),
                     info(APL.t("Link to Vetro"), function () { return sys.vetroLink(); },
                         APL.t("How the launcher talks to Vetro. Through the bridge it reads the screen's settings; without it, orders still go out but the settings show Unavailable.")),
+                    // (1.3.16) Vetro built with another port that the search does not find (#75): chosen here
+                    APL.platform ? null : choice(APL.t("Vetro Port"), "vetroPort",
+                        [[0, APL.t("Automatic")]].concat([8099, 8000, 8080, 8088, 8090, 8097, 8098, 8100, 8888, 9000, 9090, 9099, 18099].map(function (p) { return [p, String(p)]; })),
+                        APL.t("Automatic finds Vetro on its own. If Link to Vetro says it is unreachable and Vetro uses another port (shown in Vetro's own app), choose that port here.")),
                     info("APL Launcher", function () { return APL.t("Version {v}", { v: sys.version }); }, APL.t("Created by Knikt (Gero Corp.)")),
                     info(APL.t("Sources"), function () { return "TMDB, YouTube, App Store, Apple Music"; },
                         APL.t("Movies and shows: This product uses the TMDB API but is not endorsed or certified by TMDB."))
