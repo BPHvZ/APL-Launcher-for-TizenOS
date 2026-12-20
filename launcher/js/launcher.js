@@ -2377,9 +2377,9 @@
     APL.toast = function (m, info) { toast(m, info); };
     APL.allApps = function () { return allApps; };
     APL.reloadApps = function () { render(); };
-    APL.openSources = function () {
+    APL.openSources = function (opts) {
         if (APL.ccOverlay && APL.platform.toLauncher) { APL.platform.toLauncher("sources"); return; }    // over the apps (webos.js)
-        if (APL.sources) APL.sources.open();
+        if (APL.sources) APL.sources.open(opts);
     };
 
     /* Control Center: Play/Pause or the red key (C on the keyboard in the PC preview). */

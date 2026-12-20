@@ -715,6 +715,8 @@ html, body {
 .cc__t--round { flex: none; width: 113px; height: 113px; border-radius: 50%; justify-content: center; }
 .cc__rounds--solo, .cc__rounds--solo .cc__t--round { height: 113px; max-width: 113px; }
 .cc__caption { display: block; grid-column: span 2; height: 20px; margin-top: -4px; text-align: center; font-size: 19px; font-weight: 500; line-height: 20px; color: rgba(255,255,255,0.78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* (1.3.16) the label itself, moved under the focused circle (controlcenter.js underCircle) */
+.cc__captext { display: inline-block; position: relative; max-width: 100%; vertical-align: top; overflow: hidden; text-overflow: ellipsis; }
 /* Spans both columns: 240 + 14 + 240 = 494, the width of the grid. */
 .cc__t--slider { grid-column: span 2; height: 113px; border-radius: 56.5px; gap: 20px; padding: 0 26px 0 24px; }
 .cc__t--row { min-height: 104px; border-radius: 52px; gap: 18px; padding: 14px 30px 14px 22px; }

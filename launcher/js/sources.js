@@ -149,7 +149,8 @@
                 if (c.run) c.run(); else switchTo(c);
             },
             onLongPress: function (i) { if (!picking && cards[i] && cards[i].id) pick(cards[i]); },
-            onBack: function () { if (picking) { picking = null; render(); } else close(); }
+            // (1.3.16) opened from the Control Center: Back goes back there
+            onBack: function () { if (picking) { picking = null; render(); return; } var b = backTo; close(); if (b) b(); }
         });
     }
 
@@ -225,7 +226,9 @@
         APL.toast(cards[i] && cards[i].name ? APL.t("Input updated") : "", true);
     }
 
-    function open() {
+    var backTo = null;
+    function open(opts) {
+        backTo = (opts && opts.back) || null;
         if (!root) buildDom();
         global.clearTimeout(goneAt);
         var wasGone = root.classList.contains("is-gone");

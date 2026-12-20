@@ -372,7 +372,9 @@
               on: function () { return gameState.on; }, select: gameToggle },
             { cls: "round", icon: "access", title: APL.t("Accessibility"), select: openSettings(APL.t("General & Privacy")) },
             { cls: "round", icon: "airplay", title: APL.t("AirPlay and iPhone"), select: function () { show("airplay"); } },
-            { cls: "round", icon: "source", title: APL.t("Sources"), select: function () { close(); APL.openSources(); } },
+            // (1.3.16) Back in Sources comes back here, on Sources, instead of the Home Screen
+            { cls: "round", icon: "source", title: APL.t("Sources"),
+              select: function () { var at = nav.index; close(); APL.openSources({ back: function () { open(at); } }); } },
             { cls: "slider", type: "backlight", icon: SLIDER.icon, title: SLIDER.title },
             { cls: "pill", icon: "photo", title: APL.t("Screensaver"), sub: function () { return APL.t("Start"); },
               select: inLauncher("screensaver", function () { if (APL.screensaver) APL.screensaver.start(); }) },
@@ -623,11 +625,26 @@
        label is written on the caption that belongs to the focused circle's row
        and every other one is left empty. */
     function paintCaption(t) {
-        var caps = body ? body.querySelectorAll(".cc__caption") : [], i, g;
+        var caps = body ? body.querySelectorAll(".cc__caption") : [], i, g, on, span, text;
         for (i = 0; i < caps.length; i++) {
             g = caps[i].__group;
-            caps[i].textContent = (t && g && g.contains(t)) ? captionOf(t._item) : "";
+            on = !!(t && g && g.contains(t));
+            text = on ? captionOf(t._item) : "";
+            span = caps[i].firstChild;
+            if (!span || span.nodeType !== 1) { caps[i].textContent = ""; span = el("span", "cc__captext"); caps[i].appendChild(span); }
+            if (span.textContent !== text) span.textContent = text;
+            if (on) underCircle(caps[i], span, t);
         }
+    }
+    /* (1.3.16) The label under the focused circle, not in the middle of its row: with two circles (Accessibility and
+       Sources on Android TV) "Sources" sat between the two. Kept inside the row's width. Measured in layout space,
+       as ensureVisible does: the panel slides on a transform. */
+    function underCircle(cap, span, t) {
+        function left(node) { var x = 0; while (node && node !== body) { x += node.offsetLeft; node = node.offsetParent; } return x; }
+        var dx = (left(t) + t.offsetWidth / 2) - (left(cap) + cap.offsetWidth / 2);
+        var room = Math.max(0, (cap.offsetWidth - span.offsetWidth) / 2);
+        dx = Math.max(-room, Math.min(room, dx));
+        span.style.left = Math.round(dx) + "px";
     }
 
     function refresh() {
@@ -722,7 +739,7 @@
         });
     }
 
-    function open() {
+    function open(at) {
         /* Read again: on Android the platform layer (android.js) is loaded after this file, and the Samsung-only
            tiles (Adaptive Picture) showed there as Unavailable */
         P = APL.platform;
@@ -730,7 +747,8 @@
         global.clearTimeout(goneAt);
         root.classList.remove("is-gone");
         view = "main";
-        lastMainIndex = 2;                      // Wi-Fi (after the avatar and Sleep): never "Sleep" by mistake
+        // Wi-Fi (after the avatar and Sleep): never "Sleep" by mistake; (1.3.16) or the tile it was left on (Sources)
+        lastMainIndex = typeof at === "number" && at >= 0 ? at : 2;
         render();
         refresh();
         root.classList.add("is-open");
