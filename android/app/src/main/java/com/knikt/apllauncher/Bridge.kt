@@ -93,7 +93,7 @@ class Bridge(private val ctx: Context, private val host: Host) {
     @JavascriptInterface fun installed(pkg: String) = AppList.isInstalled(app, pkg)
 
     /** Apple's Aerial videos, relayed on 127.0.0.1 (AerialRelay.kt): its port, 0 if it could not open. */
-    @JavascriptInterface fun aerialRelay(): Int = if (AerialRelay.start()) AerialRelay.PORT else 0
+    @JavascriptInterface fun aerialRelay(): Int = AerialRelay.start()
 
     /* Opens an app with one piece of data, as Samsung's app control does (APL TV from the Top Shelf:
        resume=<title>, channel=<channel>): an Intent extra. */

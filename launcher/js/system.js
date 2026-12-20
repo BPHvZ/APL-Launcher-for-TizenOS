@@ -867,11 +867,15 @@
 
     /* Apple's Aerial videos (screensaver.js): Apple's server is https only since December 2026, with a
        certificate the screens don't know. The launcher's service on the screen relays them (LG: webos/service/
-       aerial.js; Samsung: bridge/service.js or the .NET bridge, opened on the first ask). null: straight from
-       Apple (Android, the PC preview). */
+       aerial.js; Samsung: bridge/service.js or the .NET bridge, opened on the first ask; Android: AerialRelay.kt).
+       null: straight from Apple (the PC preview, an older Android app). */
     var aerialAsk = null;
     function aerialBase() {
-        if (P && P.aerialBase) return P.aerialBase();
+        /* (1.3.16) The platform layer read now: on Android it is loaded after this file, so the relay of the app
+           (AerialRelay.kt) was never asked and every video went straight to Apple, refused by devices that don't
+           know Apple's certificate authority (Strong Google TV box, #87: net_error -202) */
+        var platform = P || (global.APL && global.APL.platform);
+        if (platform && platform.aerialBase) return platform.aerialBase();
         if (P || PREVIEW || !tz) return Promise.resolve(null);
         if (!aerialAsk) {
             aerialAsk = bridgeRequest("GET", "/aerial-relay", "", 10000).then(function (r) {

@@ -128,7 +128,8 @@
 
     /* Where a video is read from. Apple's server is https only since December 2026 (its http address redirects
        there), with a certificate the screens don't know: the launcher's service on the screen relays it
-       (sys.aerialBase, asked once and again after a failure). Android and the PC preview: straight from Apple. */
+       (sys.aerialBase, asked once and again after a failure), and on Android the app does (1.3.16, #87). The PC
+       preview: straight from Apple. */
     var relay = { base: null, known: false, asking: null };
     function withRelay(fn) {
         if (relay.known) { fn(); return; }

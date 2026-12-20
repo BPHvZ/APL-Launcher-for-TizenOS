@@ -69,22 +69,26 @@ object AerialRelay {
         SSLContext.getInstance("TLS").apply { init(null, tmf.trustManagers, null) }.socketFactory
     }
 
-    /** Opens the port the first time the page asks (Bridge.aerialRelay); true when it listens. */
-    @Synchronized fun start(): Boolean {
-        if (server != null) return true
-        return try {
-            val s = ServerSocket()
-            s.reuseAddress = true
-            s.bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"), PORT))
-            server = s
-            Thread({ accept(s) }, "aerial-relay").apply { isDaemon = true; start() }
-            Log.i(TAG, "aerial relay on 127.0.0.1:$PORT")
-            true
-        } catch (e: Exception) {
-            Log.w(TAG, "aerial relay: " + e.message)
-            false
+    /** Opens the port the first time the page asks (Bridge.aerialRelay): the port it listens on, 0 when it can't.
+     *  (1.3.16) Another app holding 8771 no longer leaves the videos to the WebView: any free port then (#87). */
+    @Synchronized fun start(): Int {
+        server?.let { return it.localPort }
+        for (port in intArrayOf(PORT, 0)) {
+            try {
+                val s = ServerSocket()
+                s.reuseAddress = true
+                s.bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"), port))
+                server = s
+                Thread({ accept(s) }, "aerial-relay").apply { isDaemon = true; start() }
+                Log.i(TAG, "aerial relay on 127.0.0.1:${s.localPort}")
+                return s.localPort
+            } catch (e: Exception) {
+                Log.w(TAG, "aerial relay on port $port: " + e.message)
+            }
         }
+        return 0
     }
+    private var failures = 0
 
     private fun accept(s: ServerSocket) {
         while (true) {
@@ -134,7 +138,9 @@ object AerialRelay {
                     conn.disconnect()
                 }
             } catch (e: Exception) {
-                // the player let go (a seek, another video), or Apple did
+                // the player let go (a seek, another video), or Apple did; (1.3.16) the first ones in the log, for
+                // a report (an Apple certificate refused, no network)
+                if (e !is java.net.SocketException && failures < 5) { failures++; Log.w(TAG, "aerial relay: " + e) }
             }
         }
     }
