@@ -402,6 +402,9 @@
             var T = global.tizen, list = [];
             if (skipReload) list.push(new T.ApplicationControlData("SkipReload", ["Yes"]));
             Object.keys(data || {}).forEach(function (k) { list.push(new T.ApplicationControlData(k, [String(data[k])])); });
+            // (1.3.16) APL TV brought back: a new request each time (the same title twice from the Top Shelf), as APL TV
+            // 2.2.1 and later look for a changed one when the event saying it was opened again does not come
+            if (skipReload && data && id === "APLTVMedia.TV") list.push(new T.ApplicationControlData("at", [String(Date.now())]));
             var ctl = new T.ApplicationControl("http://tizen.org/appcontrol/operation/default", null, null, null, list);
             T.application.launchAppControl(ctl, id, function () { ok(); }, failed);
         } catch (e) { failed(); }

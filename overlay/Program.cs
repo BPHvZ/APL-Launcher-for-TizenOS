@@ -47,6 +47,8 @@ namespace APL
         /// <summary>Home in APL TV goes to APL TV's own Home page first (launcher setting "Home in APL TV", apl_apltv_home).</summary>
         private bool apltvHome = true;
         private const string Apltv = "APLTVMedia.TV";
+        private static readonly TimeSpan ApltvHomeAgain = TimeSpan.FromSeconds(8);
+        private DateTime apltvHomeAt = DateTime.MinValue;
         // The Smart Hub tile opened Samsung's home on purpose: leave it until something else is in front
         private bool samsungHomeWanted;
         private Alexa alexa;
@@ -378,7 +380,9 @@ namespace APL
             Press press = await Classify(key.Time);
             if (press == Press.Long) OpenControlCenter(key);
             else if (press == Press.Double) { await LeaveInput(key); if (launcherFront) await LauncherKey(Green); else OpenLauncher("switcher"); }
-            else if (!onHome && apltvHome && key.Foreground == Apltv && ToApltvHome()) return;
+            // (1.3.16) Home again within 8 s with APL TV still in front: the launcher, as APL TV does at rest. An APL TV
+            // that let the first request go by (2.2.0 on a Samsung M8) no longer keeps Home from doing anything.
+            else if (!onHome && apltvHome && key.Foreground == Apltv && DateTime.UtcNow - apltvHomeAt > ApltvHomeAgain && ToApltvHome()) { apltvHomeAt = DateTime.UtcNow; return; }
             else if (!onHome) { await LeaveInput(key); OpenLauncher(); }
         }
 
@@ -409,6 +413,9 @@ namespace APL
                 request.ExtraData.Add("SkipReload", "Yes");
                 request.ExtraData.Add("tab", "homekey");
                 request.ExtraData.Add("back", Launcher);
+                // (1.3.16) a new request each time: APL TV 2.2.1 and later look for a changed one while in front, the event
+                // that says it was opened again not always coming (a Samsung M8)
+                request.ExtraData.Add("at", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString());
                 AppControl.SendLaunchRequest(request);
                 Note("Home in APL TV: to APL TV's Home page");
                 return true;
