@@ -897,6 +897,7 @@
 
     APL.platform = {
         name: "android",
+        applyKeys: applyKeys,                 // (1.3.16) keys sent from the phone page (js/phone.js)
         focusLayers: LITE,                    // a tile's focus shadow and sheen as layers (launcher.js focusFx), as on LG
         lightGpu: LITE,                       // the backdrop waits for the focus to settle (launcher.js onFocus)
         trailerRelay: "https://apl.app/yt.html",     // the trailer through a page with an https origin (yt.html, Web.kt; #56)
@@ -1109,6 +1110,9 @@
         if (online && B.setKey) {
             online.desc = T("The keys are kept on this device. Type them here, or APL Launcher Setup sends them from the PC.");
             online.children = keyRows();
+            // (1.3.16) or on the phone (js/phone.js)
+            online.children.push(action(T("Type the Keys on Your Phone"), function () { if (APL.phone) APL.phone.open(); },
+                T("Shows a code: scan it with your phone and type the keys there."), "phone"));
         }
 
         var home = find(top, "Home Screen");

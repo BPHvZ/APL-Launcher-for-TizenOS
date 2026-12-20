@@ -32,6 +32,11 @@
        (tools/make-package.sh), read here when js/keys.local.js has no key. Only the three keys, never run. */
     (function altKeys() {
         var K = global.APL_KEYS = global.APL_KEYS || {};
+        // (1.3.16) Keys typed on the phone (js/phone.js) come first, on Samsung and LG (Android keeps its own)
+        try {
+            var typed = JSON.parse(global.localStorage.getItem("apl.keysTyped") || "{}") || {};
+            ["tmdb", "youtube", "fanart"].forEach(function (n) { if (typeof typed[n] === "string" && typed[n]) K[n] = typed[n]; });
+        } catch (e) {}
         if (K.tmdb || K.youtube || K.fanart || !global.tizen || !global.XMLHttpRequest) return;
         try {
             var x = new global.XMLHttpRequest(), m, re = /\b(tmdb|youtube|fanart)\s*:\s*"([A-Za-z0-9_-]+)"/g;

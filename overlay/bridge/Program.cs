@@ -174,6 +174,14 @@ namespace APL.Bridge
                                 "\"using\":\"" + JsonText(hosts.Count > 0 ? hosts[at % hosts.Count] : "") + "\"," + info.Substring(1));
                 return;
             }
+            // (1.3.16) From Your Phone (#85, #71): the page for the phone, below
+            var phoneAsk = Regex.Match(path, @"^/phone-(start|page|poll|stop)(\?|$)");
+            if (phoneAsk.Success)
+            {
+                var (st, answer) = PhoneRequest(phoneAsk.Groups[1].Value, path, body);
+                Answer(id, st, answer);
+                return;
+            }
             // Apple's Aerial videos: the relay below is opened, and its port given back
             if (Regex.IsMatch(path, @"^/aerial-relay(\?|$)"))
             {
@@ -330,6 +338,187 @@ namespace APL.Bridge
                 }
                 catch (Exception) { }          // the player let go (a seek, another video), or Apple did
             }
+        }
+
+        // ---------- From Your Phone (1.3.16, #85, #71) ----------
+        // A page for the phone, open only while the launcher shows its code (Settings › General & Privacy › From Your
+        // Phone), 15 minutes at most: Home Assistant's address and token, the API keys, a copy of the settings. The
+        // launcher gives the page (js/phone.js, in pieces: a message is small) and a random code; the phone opens
+        // http://<screen>:8773/<code> and posts what was typed to /<code>/send, read by the launcher with /phone-poll.
+        // Nothing else is served, and nothing without the code. Same as launcher/bridge/service.js (the web bridge),
+        // webos/service/phone.js (LG) and PhoneServer.kt (Android).
+        private const int PhonePort = 8773, PhoneMax = 1048576, PhoneInbox = 20;
+        private static readonly object phoneLock = new object();
+        private static readonly Regex PhoneTarget = new Regex(@"^/([a-z0-9]{8,32})(/send)?/?$");
+        private static TcpListener phoneListener;
+        private static string phoneCode = "", phonePage = "";
+        private static string[] phoneParts = new string[0];
+        private static List<string> phoneMsgs = new List<string>();
+        private static CancellationTokenSource phoneEnd;
+
+        private static (int, string) PhoneRequest(string what, string path, string body)
+        {
+            var q = new Dictionary<string, int>();
+            foreach (Match m in Regex.Matches(path, @"[?&](\w+)=(\d+)")) { int v; if (int.TryParse(m.Groups[2].Value, out v)) q[m.Groups[1].Value] = v; }
+            lock (phoneLock)
+            {
+                if (what == "start")
+                {
+                    string code = ""; int minutes = 15;
+                    try
+                    {
+                        using (var doc = JsonDocument.Parse(body.Length > 0 ? body : "{}"))
+                        {
+                            JsonElement v;
+                            if (doc.RootElement.TryGetProperty("code", out v) && v.ValueKind == JsonValueKind.String) code = v.GetString() ?? "";
+                            if (doc.RootElement.TryGetProperty("minutes", out v) && v.ValueKind == JsonValueKind.Number) minutes = v.GetInt32();
+                        }
+                    }
+                    catch (Exception) { }
+                    PhoneStop();
+                    if (!Regex.IsMatch(code, "^[a-z0-9]{8,32}$")) return (400, "{\"port\":0}");
+                    TcpListener listener = null;
+                    foreach (int port in new[] { PhonePort, 0 })        // 8773 taken: any free port
+                    {
+                        try { listener = new TcpListener(IPAddress.Any, port); listener.Start(); break; }
+                        catch (Exception ex) { Note("phone page on " + port + ": " + ex.Message); listener = null; }
+                    }
+                    if (listener == null) return (503, "{\"port\":0}");
+                    phoneListener = listener;
+                    phoneCode = code;
+                    var end = new CancellationTokenSource();
+                    phoneEnd = end;
+                    int port2 = ((IPEndPoint)listener.LocalEndpoint).Port;
+                    Note("phone page on port " + port2);
+                    _ = Task.Run(() => AcceptPhone(listener));
+                    _ = Task.Delay(TimeSpan.FromMinutes(Math.Min(30, Math.Max(1, minutes))), end.Token).ContinueWith(t =>
+                    {
+                        if (!t.IsCanceled) lock (phoneLock) { if (phoneEnd == end) PhoneStop(); }
+                    });
+                    var ips = BuildHosts().Skip(2).Where(h => !h.Contains(":"));
+                    return (200, "{\"port\":" + port2 + ",\"ips\":[" + string.Join(",", ips.Select(h => "\"" + JsonText(h) + "\"")) + "]}");
+                }
+                if (what == "page")
+                {
+                    int part, parts;
+                    if (phoneListener == null || !q.TryGetValue("part", out part) || !q.TryGetValue("parts", out parts) ||
+                        parts <= 0 || parts > 2000 || part < 0 || part >= parts) return (409, "{\"ok\":false}");
+                    if (phoneParts.Length != parts) phoneParts = new string[parts];
+                    phoneParts[part] = body ?? "";
+                    bool all = phoneParts.All(p => p != null);
+                    if (all) phonePage = string.Concat(phoneParts);
+                    return (200, "{\"ok\":true,\"ready\":" + (all ? "true" : "false") + "}");
+                }
+                if (what == "poll")
+                {
+                    var msgs = phoneMsgs;
+                    phoneMsgs = new List<string>();
+                    // Each message as a JSON string (JsonText would turn its quotes into apostrophes)
+                    return (200, "{\"open\":" + (phoneListener != null ? "true" : "false") + ",\"msgs\":" + JsonSerializer.Serialize(msgs) + "}");
+                }
+                PhoneStop();
+                return (200, "{\"ok\":true}");
+            }
+        }
+
+        /// <summary>Closes the page for the phone (called with phoneLock held).</summary>
+        private static void PhoneStop()
+        {
+            try { phoneEnd?.Cancel(); } catch (Exception) { }
+            phoneEnd = null;
+            try { phoneListener?.Stop(); } catch (Exception) { }
+            phoneListener = null;
+            phoneCode = ""; phonePage = "";
+            phoneParts = new string[0];
+            phoneMsgs = new List<string>();
+        }
+
+        private static async Task AcceptPhone(TcpListener listener)
+        {
+            while (true)
+            {
+                TcpClient client;
+                try { client = await listener.AcceptTcpClientAsync(); }
+                catch (Exception) { return; }
+                _ = Task.Run(() => ServePhone(client));
+            }
+        }
+
+        private static async Task ServePhone(TcpClient client)
+        {
+            // 20 s per request at most: a phone that stops halfway does not keep the connection
+            using (client)
+            using (var limit = new CancellationTokenSource(TimeSpan.FromSeconds(20)))
+            using (limit.Token.Register(() => client.Dispose()))
+            {
+                try
+                {
+                    var stream = client.GetStream();
+                    // The head, and what came after it of the body
+                    var buf = new MemoryStream();
+                    var chunk = new byte[8192];
+                    int headEnd = -1;
+                    while (headEnd < 0)
+                    {
+                        if (buf.Length > 16384) return;
+                        int r = await stream.ReadAsync(chunk, 0, chunk.Length);
+                        if (r <= 0) return;
+                        buf.Write(chunk, 0, r);
+                        string seen = Encoding.ASCII.GetString(buf.GetBuffer(), 0, (int)buf.Length);
+                        headEnd = seen.IndexOf("\r\n\r\n", StringComparison.Ordinal);
+                    }
+                    string head = Encoding.ASCII.GetString(buf.GetBuffer(), 0, headEnd);
+                    var lines = head.Split("\r\n");
+                    var first = lines[0].Split(' ');
+                    string method = first.Length > 1 ? first[0] : "", target = first.Length > 1 ? first[1].Split('?')[0] : "";
+                    var m = PhoneTarget.Match(target);
+                    string code;
+                    lock (phoneLock) code = phoneCode;
+                    if (!m.Success || code.Length == 0 || m.Groups[1].Value != code) { await PhoneAnswer(stream, 404, "text/plain", "Not found"); return; }
+                    if (!m.Groups[2].Success)
+                    {
+                        if (method != "GET") { await PhoneAnswer(stream, 405, "text/plain", "Not allowed"); return; }
+                        string page;
+                        lock (phoneLock) page = phonePage;
+                        await PhoneAnswer(stream, 200, "text/html; charset=utf-8", page.Length > 0 ? page : "<!DOCTYPE html><meta http-equiv=\"refresh\" content=\"2\">");
+                        return;
+                    }
+                    if (method != "POST") { await PhoneAnswer(stream, 405, "text/plain", "Not allowed"); return; }
+                    long length = -1;
+                    foreach (var l in lines.Skip(1))
+                        if (l.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase)) { long n; if (long.TryParse(l.Substring(15).Trim(), out n)) length = n; }
+                    if (length < 0 || length > PhoneMax) { await PhoneAnswer(stream, 413, "application/json", "{\"ok\":false}"); return; }
+                    var body = new MemoryStream();
+                    int start = headEnd + 4;
+                    body.Write(buf.GetBuffer(), start, (int)buf.Length - start);
+                    while (body.Length < length)
+                    {
+                        int r = await stream.ReadAsync(chunk, 0, (int)Math.Min(chunk.Length, length - body.Length));
+                        if (r <= 0) return;
+                        body.Write(chunk, 0, r);
+                    }
+                    string text = Encoding.UTF8.GetString(body.GetBuffer(), 0, (int)Math.Min(body.Length, length));
+                    try { using (JsonDocument.Parse(text)) { } }
+                    catch (Exception) { await PhoneAnswer(stream, 400, "application/json", "{\"ok\":false}"); return; }
+                    bool kept = false;
+                    lock (phoneLock)
+                        if (phoneCode == code && phoneMsgs.Count < PhoneInbox) { phoneMsgs.Add(text); kept = true; }
+                    await PhoneAnswer(stream, kept ? 200 : 429, "application/json", kept ? "{\"ok\":true}" : "{\"ok\":false}");
+                }
+                catch (Exception) { }
+            }
+        }
+
+        private static Task PhoneAnswer(NetworkStream stream, int status, string type, string body)
+        {
+            var bytes = Encoding.UTF8.GetBytes(body);
+            string reason = status == 200 ? "OK" : status == 404 ? "Not Found" : status == 405 ? "Method Not Allowed" : status == 413 ? "Payload Too Large" : status == 429 ? "Too Many Requests" : "Bad Request";
+            var head = Encoding.ASCII.GetBytes("HTTP/1.1 " + status + " " + reason + "\r\nContent-Type: " + type + "\r\nContent-Length: " + bytes.Length +
+                                               "\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n");
+            var all = new byte[head.Length + bytes.Length];
+            Buffer.BlockCopy(head, 0, all, 0, head.Length);
+            Buffer.BlockCopy(bytes, 0, all, head.Length, bytes.Length);
+            return stream.WriteAsync(all, 0, all.Length);
         }
 
         private static async Task<string> ReadHead(NetworkStream stream)

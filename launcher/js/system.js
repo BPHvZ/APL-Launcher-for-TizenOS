@@ -127,6 +127,35 @@
        on every window change. */
     var COPY_SKIP = /^apl\.(bundle$|live\.|webos\.|ccSeen$|copyRestored)/;
     var COPY_MAX = 262144;                     // 256 KB per value: a restore stays quick
+    /* (1.3.16) A copy of the settings to keep off the screen, from the phone page (js/phone.js, #71): the same
+       settings as the copy above, without what is secret (Home Assistant's token, the keys typed on the screen,
+       a remote's pairing, LG's key) nor what is found again by itself (artwork, trailers, the apps' cards). */
+    var EXPORT_SKIP = /^apl\.(ha\.conn$|keysTyped$|remoteToken$|vetroPortTold$|supportSeen$|appsKept$|art\.|gen\.|trailer\.|wdg\.|litegpu$|keysSeen$|rev$)/;
+    function settingsCopy() {
+        var out = {};
+        try {
+            for (var i = 0; i < global.localStorage.length; i++) {
+                var k = global.localStorage.key(i);
+                if (!COPY_KEYS.test(k) || COPY_SKIP.test(k) || EXPORT_SKIP.test(k)) continue;
+                var v = global.localStorage.getItem(k);
+                if (v != null && v.length <= COPY_MAX) out[k] = v;
+            }
+        } catch (e) {}
+        return out;
+    }
+    /* Puts such a copy back, through save(): the IndexedDB copy follows. Only the launcher's own settings
+       (apl.*), each one JSON as it was written; the rest of the file is ignored. Answers how many were put back. */
+    function restoreSettings(map) {
+        var n = 0;
+        Object.keys(map || {}).forEach(function (k) {
+            if (!COPY_KEYS.test(k) || COPY_SKIP.test(k) || EXPORT_SKIP.test(k) || typeof map[k] !== "string" || map[k].length > COPY_MAX) return;
+            var v;
+            try { v = JSON.parse(map[k]); } catch (e) { return; }
+            save(k, v);
+            n++;
+        });
+        return n;
+    }
     var COPY_REV = "apl.rev";                  // when the settings were last written, in both stores
     var copyDb = null, copyPending = {}, copySeen = {}, copyTimer = null, copyHold = false, copySweepTimer = 0;
 
@@ -1390,6 +1419,7 @@
         noVetro: function () { return noVetro; },
         registerKeys: registerKeys, armSleepTimer: armSleepTimer, readSleepTimer: readSleepTimer,
         vetroGet: vetroGet, vetroPost: vetroPost, exec: tvExec, appsInfo: appsInfo, game: game, runningApps: runningApps,
+        bridge: bridgeRequest, settingsCopy: settingsCopy, restoreSettings: restoreSettings, save: save,     // (1.3.16) js/phone.js
         native: { get: nativeGet, set: nativeSet, reset: nativeReset, info: function (id) { return NATIVE[id]; } },
         isOled: function () { return OLED; },
         PICTURE_MODES: PICTURE_MODES, pictureModeName: pictureModeName, setPictureMode: setPictureMode, pictureAfterPowerOn: pictureAfterPowerOn,

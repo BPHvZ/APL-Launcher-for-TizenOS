@@ -125,7 +125,7 @@ appinfo = {
 json.dump(appinfo, open(os.path.join(app_dir, "appinfo.json"), "w", encoding="utf-8", newline="\n"), indent=2)
 
 # ---- the helper service
-for f in ("index.js", "ssap.js", "aerial.js"):          # aerial.js: Apple's Aerial videos (#72, #77)
+for f in ("index.js", "ssap.js", "aerial.js", "phone.js"):   # aerial.js: Apple's Aerial videos (#72, #77); phone.js: From Your Phone (1.3.16)
     shutil.copy2(os.path.join(ROOT, "webos", "service", f), os.path.join(svc_dir, f))
 json.dump({"name": SERVICE_ID, "version": version, "main": "index.js", "description": "APL Launcher helper"},
           open(os.path.join(svc_dir, "package.json"), "w", encoding="utf-8", newline="\n"), indent=2)

@@ -479,6 +479,12 @@ service.register("homeKey", function (message) {
     message.respond({ returnValue: true, to: apltvHome && homeFrom === APLTV ? APLTV : "", back: APP });
 });
 
+/* (1.3.16) From Your Phone (#85, #71): the page for the phone, phone.js */
+var phonePage = require("./phone.js");
+service.register("phone", guard(function (message) {
+    phonePage.handle(message.payload || {}, function (answer) { message.respond(answer); });
+}));
+
 service.register("idle", guard(function (message) {
     var p = message.payload || {};
     if (typeof p.on === "boolean") idleOn = p.on;

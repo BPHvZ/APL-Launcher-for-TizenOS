@@ -131,10 +131,12 @@
 
     function closeAlert() {
         if (!alertSpec) return;
+        var spec = alertSpec;
         alertSpec = null;
         alertRoot.classList.remove("is-open");
         document.body.classList.remove("has-alert");
         APL.popNav(alertNav);
+        if (spec.onClose) spec.onClose();          // (1.3.16) the phone page stops with its panel (phone.js)
     }
 
     APL.contextMenu = { open: openMenu, close: closeMenu, isOpen: function () { return menuOpen; } };

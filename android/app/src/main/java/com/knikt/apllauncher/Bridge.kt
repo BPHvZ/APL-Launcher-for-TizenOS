@@ -95,6 +95,12 @@ class Bridge(private val ctx: Context, private val host: Host) {
     /** Apple's Aerial videos, relayed on 127.0.0.1 (AerialRelay.kt): its port, 0 if it could not open. */
     @JavascriptInterface fun aerialRelay(): Int = AerialRelay.start()
 
+    /** (1.3.16) From Your Phone (#85, #71): the page for the phone, PhoneServer.kt. */
+    @JavascriptInterface fun phoneStart(code: String, minutes: Int): String = PhoneServer.start(code, minutes)
+    @JavascriptInterface fun phonePage(html: String) { PhoneServer.setPage(html) }
+    @JavascriptInterface fun phonePoll(): String = PhoneServer.poll()
+    @JavascriptInterface fun phoneStop() { PhoneServer.stop() }
+
     /* Opens an app with one piece of data, as Samsung's app control does (APL TV from the Top Shelf:
        resume=<title>, channel=<channel>): an Intent extra. */
     @JavascriptInterface

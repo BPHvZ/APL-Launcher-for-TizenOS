@@ -949,6 +949,9 @@ html, body {
 .aplalert__qr { display: flex; flex-direction: column; align-items: center; margin: -14px 0 40px; }
 .aplalert__qr canvas { width: 300px; height: 300px; padding: 22px; border-radius: 34px; background: #fff; image-rendering: pixelated; box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
 .aplalert__qrurl { margin-top: 20px; font-size: 26px; font-weight: 600; color: rgba(255,255,255,0.8); }
+/* (1.3.16) From Your Phone (phone.js): the code appears once the page is ready, and what came from the phone below it */
+.phone { min-height: 120px; }
+.phone__status { margin-top: 18px; max-width: 900px; font-size: 24px; line-height: 1.35; text-align: center; color: rgba(255,255,255,0.7); }
 .aplalert__btn {
     width: 600px;
     height: 86px;
@@ -1246,6 +1249,7 @@ html, body {
 /* Menus, folders, switcher */
 .theme-light .appmenu__panel { background: rgba(250, 250, 253, 0.97); color: #1d1d1f; }
 .theme-light .aplalert__box { background: rgba(250, 250, 253, 0.98); color: #1d1d1f; }
+.theme-light .phone__status, .theme-light .phone .aplalert__qrurl { color: rgba(29,29,31,0.75); }     /* (1.3.16) */
 .theme-light .folder { background: rgba(236, 238, 244, 0.94); color: #1d1d1f; }
 .theme-light .sw { background: rgba(236, 238, 244, 0.96); color: #1d1d1f; }
 .theme-light .sw__hint { color: #55555b; }

@@ -362,6 +362,8 @@ function onMessage(data, attached) {
         answer(id, 200, JSON.stringify({ port: vetroPort, fixed: portFixed }), attached);
         return;
     }
+    // (1.3.16) From Your Phone: the page for the phone (phoneRequest above)
+    if (/^\/phone-(start|page|poll|stop)(\?|$)/.test(path)) { phoneRequest(id, path, body, attached); return; }
     // Apple's Aerial videos: the relay below is opened, and its port given back
     if (/^\/aerial-relay(\?|$)/.test(path)) {
         startAerial(function (ok) { answer(id, ok ? 200 : 503, JSON.stringify({ port: ok ? AERIAL_PORT : 0 }), attached); });
@@ -446,6 +448,99 @@ function startAerial(done) {
     aerialServer = http.createServer(function (req, res) { stopLater(); relay(req, res, req.url.split("?")[0]); });
     aerialServer.on("error", function (e) { note("aerial relay: " + ((e && (e.code || e.message)) || e)); aerialServer = null; aerialReady = false; flush(false); });
     aerialServer.listen(AERIAL_PORT, "127.0.0.1", function () { aerialReady = true; note("aerial relay on 127.0.0.1:" + AERIAL_PORT); flush(true); });
+}
+
+/* ---------- From Your Phone (1.3.16, #85, #71) ----------
+   A page for the phone, open only while the launcher shows its code (Settings › General & Privacy › From Your
+   Phone), 15 minutes at most: Home Assistant's address and token, the API keys, a copy of the settings to keep or
+   to send back. The launcher gives the page (js/phone.js, in pieces: a message is small) and a random code; the
+   phone opens http://<screen>:8773/<code> and posts what was typed to /<code>/send, which the launcher reads with
+   /phone-poll. Nothing else is served, and nothing without the code. Same as webos/service/phone.js,
+   android/.../PhoneServer.kt and overlay/bridge/Program.cs. */
+var PHONE_PORT = 8773, PHONE_MAX = 1048576, PHONE_INBOX = 20;
+var phone = { server: null, port: 0, code: "", page: "", parts: [], inbox: [], timer: null };
+function phoneStop() {
+    clearTimeout(phone.timer);
+    if (phone.server) { try { phone.server.close(); } catch (e) {} }
+    phone = { server: null, port: 0, code: "", page: "", parts: [], inbox: [], timer: null };
+}
+function phoneStart(code, minutes, done) {
+    phoneStop();
+    if (!/^[a-z0-9]{8,32}$/.test(code)) { done(false); return; }
+    phone.code = code;
+    phone.timer = setTimeout(phoneStop, Math.min(30, Math.max(1, parseInt(minutes, 10) || 15)) * 60000);
+    var server = http.createServer(phoneServe);
+    (function listen(port) {
+        server.once("error", function (e) {
+            if (port) { listen(0); return; }                // 8773 taken: any free port
+            note("phone page: " + ((e && (e.code || e.message)) || e));
+            phoneStop();
+            done(false);
+        });
+        server.listen(port, "0.0.0.0", function () {
+            phone.server = server;
+            phone.port = server.address().port;
+            note("phone page on port " + phone.port);
+            done(true);
+        });
+    })(PHONE_PORT);
+}
+function phoneServe(req, res) {
+    stopLater();
+    var m = /^\/([a-z0-9]{8,32})(\/send)?\/?$/.exec(String(req.url || "").split("?")[0]);
+    function end(status, type, body) {
+        res.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+                                "Referrer-Policy": "no-referrer", "Connection": "close" });
+        res.end(body);
+    }
+    if (!m || !phone.code || m[1] !== phone.code) { end(404, "text/plain", "Not found"); return; }
+    if (!m[2]) {
+        if (req.method !== "GET") { end(405, "text/plain", "Not allowed"); return; }
+        end(200, "text/html; charset=utf-8", phone.page || "<!DOCTYPE html><meta http-equiv=\"refresh\" content=\"2\">");
+        return;
+    }
+    if (req.method !== "POST") { end(405, "text/plain", "Not allowed"); return; }
+    var chunks = [], size = 0, over = false;
+    req.on("data", function (c) {
+        if (over) return;
+        size += c.length;
+        if (size > PHONE_MAX) { over = true; end(413, "application/json", '{"ok":false}'); req.destroy(); } else chunks.push(c);
+    });
+    req.on("end", function () {
+        if (over) return;
+        var text = Buffer.concat(chunks).toString("utf8");
+        try { JSON.parse(text); } catch (e) { end(400, "application/json", '{"ok":false}'); return; }
+        if (phone.inbox.length >= PHONE_INBOX) { end(429, "application/json", '{"ok":false}'); return; }
+        phone.inbox.push(text);
+        end(200, "application/json", '{"ok":true}');
+    });
+}
+/* The launcher's side: /phone-start { code, minutes }, /phone-page?part=&parts= (a piece of the page),
+   /phone-poll (what the phone sent since), /phone-stop */
+function phoneRequest(id, path, body, attached) {
+    var what = /^\/phone-(\w+)/.exec(path)[1], q = {};
+    path.replace(/[?&](\w+)=(\d+)/g, function (all, k, v) { q[k] = parseInt(v, 10); });
+    if (what === "start") {
+        var a = {};
+        try { a = JSON.parse(body || "{}") || {}; } catch (e) {}
+        phoneStart(String(a.code || ""), a.minutes, function (ok) {
+            answer(id, ok ? 200 : 503, JSON.stringify({ port: ok ? phone.port : 0, ips: lanAddresses() }), attached);
+        });
+    } else if (what === "page") {
+        if (!phone.server || !(q.parts > 0) || !(q.part >= 0) || q.part >= q.parts || q.parts > 2000) { answer(id, 409, '{"ok":false}', attached); return; }
+        phone.parts[q.part] = body || "";
+        var all = true;
+        for (var i = 0; i < q.parts; i++) if (phone.parts[i] === undefined) all = false;
+        if (all) phone.page = phone.parts.slice(0, q.parts).join("");
+        answer(id, 200, JSON.stringify({ ok: true, ready: all }), attached);
+    } else if (what === "poll") {
+        var msgs = phone.inbox;
+        phone.inbox = [];
+        answer(id, 200, JSON.stringify({ open: !!phone.server, msgs: msgs }), attached);
+    } else {
+        phoneStop();
+        answer(id, 200, '{"ok":true}', attached);
+    }
 }
 
 /* The screen's IPv4 addresses on the network, tried after the two loopback forms. */
@@ -654,4 +749,4 @@ module.exports.onStart = function () { start(); openLauncher(LAUNCH_TRIES); };
 // Some environments run the script without calling onStart
 try { start(); openLauncher(LAUNCH_TRIES); } catch (e) {}
 module.exports.onRequest = function () { start(); };
-module.exports.onExit = function () { clearTimeout(idle); clearInterval(ticking); ticking = null; port = null; };
+module.exports.onExit = function () { clearTimeout(idle); clearInterval(ticking); ticking = null; port = null; phoneStop(); };

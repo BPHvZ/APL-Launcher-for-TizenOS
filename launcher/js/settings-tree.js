@@ -125,8 +125,11 @@
                         info(APL.t("YouTube Key"), function () { return APL.live && APL.live.keys().youtube ? APL.t("Configured") : APL.t("Missing"); },
                             APL.t("Optional: trending videos in TizenTube's Top Shelf.")),
                         info(APL.t("Fanart.tv Key"), function () { return APL.live && APL.live.keys().fanart ? APL.t("Configured") : APL.t("Missing"); },
-                            APL.t("Optional: HD backgrounds for movies and shows. Set it in APL Launcher Setup."))
-                    ], APL.t("The keys are set in APL Launcher Setup, on the PC."))
+                            APL.t("Optional: HD backgrounds for movies and shows. Set it in APL Launcher Setup.")),
+                        // (1.3.16) or typed on the phone (js/phone.js)
+                        action(APL.t("Type the Keys on Your Phone"), function () { if (APL.phone) APL.phone.open(); },
+                            APL.t("Shows a code: scan it with your phone and type the keys there."), "phone")
+                    ], APL.t("The keys are set in APL Launcher Setup on the PC, or typed on your phone."))
                 ], APL.t("The Top Shelf shows the first one available, top to bottom. Turn one off to skip it.")),
                 toggle(APL.t("Visual Effects"), "visualEffects", APL.t("Blur and glass. Prettier but slower: off by default so the screen stays smooth.")),
                 toggle(APL.t("Trailers in Full Screen"), "trailers",
@@ -302,6 +305,9 @@
                     else if (APL.ha) APL.ha.open();
                 },
                     APL.t("Adds a Home app. Paste a long-lived access token into the connect screen once, on the TV (Profile, Security, Long-lived access tokens), and the tile opens it from then on. Nothing to set on the PC.")),
+                // (1.3.16) the address and token typed on the phone instead (#85)
+                action(APL.t("Connect Home Assistant From Your Phone"), function () { APL.settings.close(); if (APL.phone) APL.phone.open(); },
+                    APL.t("Shows a code: scan it with your phone, and type Home Assistant's address and token there instead of with the remote."), "phone"),
                 vetro(toggle(APL.t("Close Unused Apps"), "idleClose",
                     APL.t("An app left in the background for more than 10 minutes closes on its own, TizenTube included: the screen keeps its memory and stays smooth. The app in front is never closed, nor are the Home Screen, the TV inputs and AirPlay."))),
                 // (1.3.16) APL TV comes back at once from the launcher instead of starting over (#88)
@@ -317,6 +323,9 @@
                     APL.t("Automatic follows the screen's language. The launcher restarts to apply it."),
                     function (v) { if (v !== language) setTimeout(function () { global.location.reload(); }, 400); }),
                 toggle(APL.t("24-Hour Time"), "clock24", APL.t("Time format on the Home Screen and in Control Center.")),
+                // (1.3.16) #85, #71: typed on the phone, and a copy of the settings kept there (js/phone.js)
+                action(APL.t("From Your Phone"), function () { if (APL.phone) APL.phone.open(); },
+                    APL.t("A page on your phone: Home Assistant's address and token, the API keys, and a copy of your settings (app order, hidden apps, profiles, appearance) to keep and to send back after a reset."), "phone"),
                 n("homeApp", APL.t("Start on APL Launcher"), APL.t("The screen opens APL Launcher at power-on, about a second after the picture, instead of the TV input. Off: the screen starts as before."), ON_OFF),
                 choice(APL.t("At Power-On"), "startApp", [["launcher", "APL Launcher"], ["apltv", "APL TV"]],
                     APL.t("What the screen shows when it is turned on (not after standby): APL Launcher, or APL TV with the launcher already loaded behind it. Needs Start on APL Launcher (Samsung, LG) or APL Launcher as the Home app (Android).")),

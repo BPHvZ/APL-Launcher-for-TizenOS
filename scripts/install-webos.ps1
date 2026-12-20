@@ -454,7 +454,8 @@ $appinfo = [ordered]@{
 Add-Bytes "$appBase/appinfo.json" $utf8.GetBytes(($appinfo | ConvertTo-Json))
 
 # The helper service (webos\service)
-foreach ($f in @('index.js', 'ssap.js')) {
+# (1.3.16) aerial.js too: index.js needs it since 1.3.13, and without it the service did not start; phone.js: From Your Phone
+foreach ($f in @('index.js', 'ssap.js', 'aerial.js', 'phone.js')) {
     $src = Join-Path $Root "webos\service\$f"
     if (-not (Test-Path -LiteralPath $src)) { Fail (Tr "Missing file: webos\service\$f" "Fichier manquant : webos\service\$f") }
     Add-Bytes "$svcBase/$f" ([IO.File]::ReadAllBytes($src))
