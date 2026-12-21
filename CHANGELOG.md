@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.1
+- **The new logo everywhere**, the one of aplsuite.com: the A in five metal bars, the middle one lit in red.
+  - **Samsung:** the icon in the TV's list of apps, after APL Launcher Setup 1.4.1 installs the launcher again (the launcher's own update cannot change it).
+  - **LG:** 80 and 130 px icons, and the A alone on black while the launcher starts.
+  - **Android:** an adaptive icon. Phones and Google TV cut it to their own shape instead of shrinking a square into a circle, and Android 13 and later can tint it with the other icons. The Android TV banner is drawn at the size the TV shows it, no longer enlarged. APL Launcher Home Button gets the same icon with a small house, and its own banner.
+  - **APL Launcher Setup:** its icon, redrawn pixel by pixel at 16 and 32 px for the taskbar and the files.
+- **APL TV's new logo on its tile**, on a plain dark with its red, and the backgrounds made from the tile are made again with the new colors. A screen that updates itself reads the new tile from GitHub.
+
 ## 1.4.0
 - **Prestart APL TV at Power-On** (#88), off by default, LG with root (Homebrew Channel). Settings > Apps, under Keep APL TV Open: after a full start of the TV, the launcher opens APL TV hidden behind the Home Screen, on its Home tab so that nothing plays, the way webOS opens its own apps at start-up. The first press on APL TV then shows it at once. Once per start-up, only with Keep APL TV Open on, enough memory free and the launcher in front; a TV that shows APL TV anyway gets the launcher back at once and is not asked again. Not on Samsung (web apps can no longer start hidden there since the 2019 TVs) nor Android.
 - **Close Unused Apps works again on LG** with Keep APL TV Open. Since 1.3.16 the TV's helper service stopped on an error half a minute after each start, so unused apps were never closed.

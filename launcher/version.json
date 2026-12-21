@@ -1,8 +1,8 @@
 {
- "version": "1.4.0",
+ "version": "1.4.1",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "Prestart APL TV at Power-On on LG, Close Unused Apps fixed on LG",
+ "notes": "The new logo on Samsung, LG, Android and APL Launcher Setup, and APL TV's new tile",
  "scripts": [
   "js/diag.js",
   "js/webos.js",
@@ -61,7 +61,7 @@
  "body": "<!-- Top Shelf: full-frame artwork of the selected app (2 layers for the fade) -->\n    <div id=\"bgA\" class=\"bg\"></div>\n    <div id=\"bgB\" class=\"bg\"></div>\n    <!-- A trailer over the full-screen artwork (js/trailer.js): its own layer, so\n         a change of picture never takes the video away with it -->\n    <div id=\"trailerLayer\" class=\"trailerlayer\" aria-hidden=\"true\"></div>\n    <!-- Blurred grid background: a small pre-blurred image, nothing computed live -->\n    <div id=\"bgBlur\" class=\"bgblur\"></div>\n    <div class=\"scrim\"></div>\n\n    <!-- Status pill (top right): time + avatar -->\n    <div class=\"status\">\n        <span id=\"clock\" class=\"status__clock\">09:41</span>\n        <span class=\"status__avatar\" aria-hidden=\"true\"></span>\n    </div>\n\n    <!-- The Top Shelf film or series: title and rating -->\n    <div id=\"shelfInfo\" class=\"shelfinfo\">\n        <div id=\"shelfTitle\" class=\"shelfinfo__title\"></div>\n        <div id=\"shelfMeta\" class=\"shelfinfo__meta\"></div>\n        <div id=\"shelfDesc\" class=\"shelfinfo__desc\"></div>\n    </div>\n\n    <!-- \"Press ▲ for full screen\" (launcher.js puts in the translated text) -->\n    <div id=\"hint\" class=\"hint\">\n        <span class=\"hint__chevron\" aria-hidden=\"true\"></span>\n        <span class=\"hint__text\">Press ▲ for full screen</span>\n    </div>\n\n    <!-- Home Screen: dock (top row) + the rows below -->\n    <main id=\"home\" class=\"home\">\n        <div class=\"dock\"><div id=\"row0\" class=\"row0\"></div></div>\n        <div id=\"rows\" class=\"rows\"></div>\n    </main>\n\n    <!-- CleanFrame Home: the house as an app, drawn by js/home-app.js.\n         Hidden until the Home tile opens it. -->\n    <div id=\"homeApp\" class=\"home-app\" hidden></div>\n\n    <div id=\"toast\" class=\"toast\" aria-live=\"polite\"></div>\n    <!-- Start-up: the mark and a thin line while the settings, the profiles and\n         the apps are read. Plain black before, which read as a fault - and a\n         screen that has to put its settings back shows this while it does. -->\n    <div id=\"boot\" class=\"boot\" aria-hidden=\"true\">\n        <div class=\"boot__mark\">\n            <span class=\"boot__a\">APL</span>\n            <span class=\"boot__bar\"><i></i></span>\n        </div>\n    </div>",
  "images": [
   "images/apps/amazonmusic-tile.png",
-  "images/apps/apltv-tile.png",
+  "images/apps/apltv2-tile.png",
   "images/apps/applemusic-tile.png",
   "images/apps/appletv-tile.png",
   "images/apps/appstore-tile.png",
@@ -190,6 +190,7 @@
   "images/devices/xbox360-tile.png",
   "images/devices/xboxone-tile.png",
   "images/devices/xboxseries-tile.png",
+  "images/mark.png",
   "images/settings-icon.png",
   "images/tile-hotiptv.png",
   "images/tile-internet.png",
