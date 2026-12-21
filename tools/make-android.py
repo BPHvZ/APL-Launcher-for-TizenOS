@@ -125,66 +125,38 @@ if "<!-- SCRIPTS" not in cc:
 cc = re.sub(r"<!-- SCRIPTS[^>]*-->", tags, cc)
 open(os.path.join(app_dir, "cc.html"), "w", encoding="utf-8", newline="\n").write(cc)
 
-# ---- icons and the Android TV banner (320 x 180), from the launcher's 512 x 512 icon
-from PIL import Image, ImageDraw, ImageFont
-icon = Image.open(os.path.join(L, "icon.png")).convert("RGBA")
-for folder, size in (("mipmap-mdpi", 48), ("mipmap-hdpi", 72), ("mipmap-xhdpi", 96), ("mipmap-xxhdpi", 144), ("mipmap-xxxhdpi", 192)):
-    d = os.path.join(MAIN, "res", folder)
+# ---- icons and the Android TV banner (tools/brand.py, from the logos in tools/brand)
+import brand
+ADAPTIVE = """<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@mipmap/ic_launcher_background"/>
+    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+    <monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>
+</adaptive-icon>
+"""
+def write_icons(main, home):
+    res = os.path.join(main, "res")
+    for folder, size in (("mipmap-mdpi", 48), ("mipmap-hdpi", 72), ("mipmap-xhdpi", 96), ("mipmap-xxhdpi", 144), ("mipmap-xxxhdpi", 192)):
+        d = os.path.join(res, folder)
+        os.makedirs(d, exist_ok=True)
+        brand.legacy(size, home).save(os.path.join(d, "ic_launcher.png"))           # Android 7 and older
+        bg, fg, mono = brand.adaptive(size * 108 // 48, home)                        # 108 dp layers, Android 8 and later
+        bg.convert("RGB").save(os.path.join(d, "ic_launcher_background.png"))
+        fg.save(os.path.join(d, "ic_launcher_foreground.png"))
+        mono.save(os.path.join(d, "ic_launcher_monochrome.png"))
+    d = os.path.join(res, "mipmap-anydpi-v26")
     os.makedirs(d, exist_ok=True)
-    icon.resize((size, size), Image.LANCZOS).save(os.path.join(d, "ic_launcher.png"))
-banner = Image.new("RGB", (320, 180), (0, 0, 0))
-px = banner.load()
-for y in range(180):
-    for x in range(320):
-        t = (x / 320.0) * 0.6 + (y / 180.0) * 0.4
-        px[x, y] = (int(40 - 30 * t), int(40 - 30 * t), int(48 - 36 * t))
-logo = icon.resize((96, 96), Image.LANCZOS)
-banner.paste(logo, (22, 42), logo)
-draw = ImageDraw.Draw(banner)
-font = None
-for f in (os.path.join(L, "fonts", "SFPRODISPLAYBOLD.OTF"), "C:/Windows/Fonts/segoeuib.ttf", "C:/Windows/Fonts/arialbd.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"):
-    if os.path.exists(f):
-        font = ImageFont.truetype(f, 34); break
-draw.text((132, 52), "APL", fill=(255, 255, 255), font=font or ImageFont.load_default())
-draw.text((132, 90), "Launcher", fill=(255, 255, 255), font=font or ImageFont.load_default())
-os.makedirs(os.path.join(MAIN, "res", "drawable"), exist_ok=True)
-banner.save(os.path.join(MAIN, "res", "drawable", "banner.png"))
-
+    open(os.path.join(d, "ic_launcher.xml"), "w", encoding="utf-8", newline="\n").write(ADAPTIVE)
+    old = os.path.join(res, "drawable", "banner.png")                                   # before 1.4.1: unscaled, upscaled by the TV
+    if os.path.exists(old):
+        os.remove(old)
+    d = os.path.join(res, "drawable-xhdpi")                                             # 320 x 180 px = 160 x 90 dp
+    os.makedirs(d, exist_ok=True)
+    brand.banner(home).convert("RGB").save(os.path.join(d, "banner.png"))
+write_icons(MAIN, False)
 # APL Launcher Home Button: the same icon with a small house, and its own banner
 HB = os.path.join(AND, "homebutton", "src", "main")
-def house(img):
-    img = img.copy()
-    d = ImageDraw.Draw(img)
-    w = img.size[0]
-    r = int(w * 0.36)                     # the badge, bottom right
-    x0 = y0 = w - r - int(w * 0.04)
-    d.ellipse((x0, y0, x0 + r, y0 + r), fill=(10, 132, 255, 255))
-    cx, cy, k = x0 + r / 2.0, y0 + r / 2.0, r / 100.0
-    d.polygon([(cx - 26 * k, cy - 2 * k), (cx, cy - 26 * k), (cx + 26 * k, cy - 2 * k)], fill=(255, 255, 255, 255))
-    d.rectangle((cx - 18 * k, cy - 4 * k, cx + 18 * k, cy + 24 * k), fill=(255, 255, 255, 255))
-    d.rectangle((cx - 6 * k, cy + 8 * k, cx + 6 * k, cy + 24 * k), fill=(10, 132, 255, 255))
-    return img
-hicon = house(icon)
-for folder, size in (("mipmap-mdpi", 48), ("mipmap-hdpi", 72), ("mipmap-xhdpi", 96), ("mipmap-xxhdpi", 144), ("mipmap-xxxhdpi", 192)):
-    d = os.path.join(HB, "res", folder)
-    os.makedirs(d, exist_ok=True)
-    hicon.resize((size, size), Image.LANCZOS).save(os.path.join(d, "ic_launcher.png"))
-hbanner = Image.new("RGB", (320, 180), (0, 0, 0))
-hpx = hbanner.load()
-for y in range(180):
-    for x in range(320):
-        hpx[x, y] = px[x, y]
-hlogo = hicon.resize((96, 96), Image.LANCZOS)
-hbanner.paste(hlogo, (22, 42), hlogo)
-hdraw = ImageDraw.Draw(hbanner)
-small = None
-for f in (os.path.join(L, "fonts", "SFPRODISPLAYBOLD.OTF"), "C:/Windows/Fonts/segoeuib.ttf", "C:/Windows/Fonts/arialbd.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"):
-    if os.path.exists(f):
-        small = ImageFont.truetype(f, 30); break
-hdraw.text((132, 54), "Home", fill=(255, 255, 255), font=small or ImageFont.load_default())
-hdraw.text((132, 90), "Button", fill=(255, 255, 255), font=small or ImageFont.load_default())
-os.makedirs(os.path.join(HB, "res", "drawable"), exist_ok=True)
-hbanner.save(os.path.join(HB, "res", "drawable", "banner.png"))
+write_icons(HB, True)
 
 # ---- the tools (on this PC: E:, where there is room; elsewhere: what the machine provides)
 win = os.name == "nt"

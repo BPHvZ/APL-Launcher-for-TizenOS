@@ -425,13 +425,17 @@ if ($html.Contains('$WEBAPIS')) { Fail "index.html: Samsung's script line was no
 Add-Bytes "$appBase/index.html" $utf8.GetBytes($html)
 Add-Bytes "$appBase/js/keys.local.js" $utf8.GetBytes($keysJs)
 
-# Icons 80 and 130 px (LG's sizes) and the splash: the logo on black
+# Icons 80 and 130 px (LG's sizes) and the splash: the A alone on black (images\mark.png, at its own size)
 Add-Type -AssemblyName System.Drawing
 function Get-Png([Drawing.Image]$src, [int]$w, [int]$h, [int]$logo) {
     $bmp = New-Object Drawing.Bitmap($w, $h, [Drawing.Imaging.PixelFormat]::Format32bppArgb)
     $g = [Drawing.Graphics]::FromImage($bmp)
     $g.InterpolationMode = 'HighQualityBicubic'; $g.PixelOffsetMode = 'HighQuality'; $g.SmoothingMode = 'AntiAlias'; $g.CompositingQuality = 'HighQuality'
-    if ($logo -gt 0) { $g.Clear([Drawing.Color]::Black); $g.DrawImage($src, [int](($w - $logo) / 2), [int](($h - $logo) / 2), $logo, $logo) }
+    # $logo: the logo's size on black (1: its own size); 0: the image fills the canvas
+    if ($logo -gt 0) {
+        $lw = if ($logo -eq 1) { $src.Width } else { $logo }; $lh = if ($logo -eq 1) { $src.Height } else { $logo }
+        $g.Clear([Drawing.Color]::Black); $g.DrawImage($src, [int](($w - $lw) / 2), [int](($h - $lh) / 2), $lw, $lh)
+    }
     else { $g.DrawImage($src, 0, 0, $w, $h) }
     $g.Dispose()
     $ms = New-Object IO.MemoryStream
@@ -440,15 +444,18 @@ function Get-Png([Drawing.Image]$src, [int]$w, [int]$h, [int]$logo) {
     return $ms.ToArray()
 }
 $icon = [Drawing.Image]::FromFile((Join-Path $L "icon.png"))
+$markFile = Join-Path $L "images\mark.png"
+$mark = if (Test-Path $markFile) { [Drawing.Image]::FromFile($markFile) } else { $null }
 try {
     Add-Bytes "$appBase/icon-80.png" (Get-Png $icon 80 80 0)
     Add-Bytes "$appBase/icon-130.png" (Get-Png $icon 130 130 0)
-    Add-Bytes "$appBase/splash.png" (Get-Png $icon 1920 1080 300)
-} finally { $icon.Dispose() }
+    if ($mark) { Add-Bytes "$appBase/splash.png" (Get-Png $mark 1920 1080 1) }
+    else { Add-Bytes "$appBase/splash.png" (Get-Png $icon 1920 1080 300) }
+} finally { $icon.Dispose(); if ($mark) { $mark.Dispose() } }
 
 $appinfo = [ordered]@{
     id = $AppId; version = $version; vendor = "Knikt (Gero Corp.)"; type = "web"; main = "index.html"; title = "APL Launcher"
-    icon = "icon-80.png"; largeIcon = "icon-130.png"; splashBackground = "splash.png"; bgColor = "#000000"; iconColor = "#1c1c1e"
+    icon = "icon-80.png"; largeIcon = "icon-130.png"; splashBackground = "splash.png"; bgColor = "#000000"; iconColor = "#151518"
     resolution = $(if ($FourK) { "3840x2160" } else { "1920x1080" }); disableBackHistoryAPI = $true; handlesRelaunch = $true; transparent = $false; appDescription = "Apple TV style Home Screen"
 }
 Add-Bytes "$appBase/appinfo.json" $utf8.GetBytes(($appinfo | ConvertTo-Json))

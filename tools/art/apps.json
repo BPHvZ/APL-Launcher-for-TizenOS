@@ -210,7 +210,7 @@
       "key": "apltv",
       "name": "APL TV",
       "eyebrow": "TELEVISION",
-      "accent": "#4c7dff",
+      "accent": "#dd2520",
       "match": [
         "^apl tv"
       ],
@@ -222,8 +222,8 @@
         "src": "file:apltv.png"
       },
       "tile": {
-        "bg": "#141a2c",
-        "h": 0.42
+        "bg": "#161619",
+        "h": 0.39
       },
       "live": "trending"
     },

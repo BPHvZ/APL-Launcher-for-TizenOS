@@ -149,7 +149,7 @@ window.APL_CATALOG = [
     "key": "apltv",
     "name": "APL TV",
     "eyebrow": "TELEVISION",
-    "accent": "#4c7dff",
+    "accent": "#dd2520",
     "match": [
       "^apl tv"
     ],

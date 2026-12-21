@@ -94,15 +94,15 @@ else:
     if names:
         open(os.path.join(app_dir, "js", "avatars.local.js"), "w", encoding="utf-8", newline="\n").write(memoji.avatars_js(names))
 
-# Icons: 80 x 80 and 130 x 130 (LG's sizes), from the 512 x 512 one; the splash: the logo on black
+# Icons: 80 x 80 and 130 x 130 (LG's sizes), from the 512 x 512 one; the splash: the A alone on black
 from PIL import Image
 icon = Image.open(os.path.join(L, "icon.png")).convert("RGBA")
 icon.resize((80, 80), Image.LANCZOS).save(os.path.join(app_dir, "icon-80.png"))
 icon.resize((130, 130), Image.LANCZOS).save(os.path.join(app_dir, "icon-130.png"))
-splash = Image.new("RGB", (1920, 1080), (0, 0, 0))
-logo = icon.resize((300, 300), Image.LANCZOS)
-splash.paste(logo, ((1920 - 300) // 2, (1080 - 300) // 2), logo)
-splash.save(os.path.join(app_dir, "splash.png"))
+splash = Image.new("RGBA", (1920, 1080), (0, 0, 0, 255))
+logo = Image.open(os.path.join(L, "images", "mark.png")).convert("RGBA")
+splash.alpha_composite(logo, ((1920 - logo.size[0]) // 2, (1080 - logo.size[1]) // 2))
+splash.convert("RGB").save(os.path.join(app_dir, "splash.png"))
 
 appinfo = {
     "id": APP_ID,
@@ -115,7 +115,7 @@ appinfo = {
     "largeIcon": "icon-130.png",
     "splashBackground": "splash.png",
     "bgColor": "#000000",
-    "iconColor": "#1c1c1e",
+    "iconColor": "#151518",
     "resolution": RESOLUTION,
     "disableBackHistoryAPI": True,
     "handlesRelaunch": True,

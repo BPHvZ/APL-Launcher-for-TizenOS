@@ -64,11 +64,14 @@ try {
     Write-Host ("  payload: {0} files, {1:N0} KB" -f $count, ((Get-Item $payload).Length / 1KB))
 
     # ---------- icon: 16/32/48/256 PNG entries from launcher\icon.png ----------
+    # 16 and 32 px: the logo redrawn pixel by pixel for those sizes (tools\brand), sharper than a reduction
     Add-Type -AssemblyName System.Drawing
     $src = [Drawing.Image]::FromFile((Join-Path $Root "launcher\icon.png"))
     $pngs = @()
     try {
         foreach ($s in 16, 32, 48, 256) {
+            $small = Join-Path $Root "tools\brand\icon-$s.png"
+            if (Test-Path $small) { $pngs += , @($s, [IO.File]::ReadAllBytes($small)); continue }
             $bmp = New-Object Drawing.Bitmap($s, $s, [Drawing.Imaging.PixelFormat]::Format32bppArgb)
             $g = [Drawing.Graphics]::FromImage($bmp)
             $g.InterpolationMode = 'HighQualityBicubic'; $g.PixelOffsetMode = 'HighQuality'
