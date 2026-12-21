@@ -915,5 +915,9 @@ window.APL_LANG_TR = {
     "Shows a code: scan it with your phone, and type Home Assistant's address and token there instead of with the remote.": "Bir kod gösterir: telefonunla tara ve Home Assistant'ın adresini ve belirtecini kumanda yerine orada yaz.",
     "A page on your phone: Home Assistant's address and token, the API keys, and a copy of your settings (app order, hidden apps, profiles, appearance) to keep and to send back after a reset.": "Telefonunda bir sayfa: Home Assistant'ın adresi ve belirteci, API anahtarları ve sıfırlamadan sonra geri göndermek üzere saklayacağın ayarlarının bir kopyası (uygulama sırası, gizli uygulamalar, profiller, görünüm).",
     "Vetro Port": "Vetro bağlantı noktası",
-    "Automatic finds Vetro on its own. If Link to Vetro says it is unreachable and Vetro uses another port (shown in Vetro's own app), choose that port here.": "Otomatik, Vetro'yu kendisi bulur. Vetro bağlantısı ulaşılamadığını söylüyorsa ve Vetro başka bir bağlantı noktası kullanıyorsa (Vetro'nun kendi uygulamasında görünür), o bağlantı noktasını burada seç."
+    "Automatic finds Vetro on its own. If Link to Vetro says it is unreachable and Vetro uses another port (shown in Vetro's own app), choose that port here.": "Otomatik, Vetro'yu kendisi bulur. Vetro bağlantısı ulaşılamadığını söylüyorsa ve Vetro başka bir bağlantı noktası kullanıyorsa (Vetro'nun kendi uygulamasında görünür), o bağlantı noktasını burada seç.",
+
+    /* 1.3.17: Prestart APL TV at Power-On (#88, LG with root) */
+    "Prestart APL TV at Power-On": "Açılışta APL TV'yi önceden yükle",
+    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "TV tamamen açıldıktan yarım dakika sonra APL TV launcher'ın arkasında gizlice yüklenir, böylece ilk seferde hemen açılır. Ekranda hiçbir şey görünmez ve hiçbir şey çalmaz. APL TV'yi açık tut gerekir; belleği az olan bir TV'de olmaz."
 };

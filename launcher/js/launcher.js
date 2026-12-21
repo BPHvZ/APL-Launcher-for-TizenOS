@@ -1808,6 +1808,7 @@
             showCcHint();
             render();
             if (APL.overlay) APL.overlay.start();
+            if (APL.platform && APL.platform.prestart) APL.platform.prestart(list);   // (1.3.17) LG: Prestart APL TV at Power-On (#88)
             slowKeyRepeat(8);
             setTimeout(function () { bootCleanup(8); }, 25000);
             setTimeout(function () { supportReminder(15); }, 8000);

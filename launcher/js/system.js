@@ -72,6 +72,7 @@
         idleClose: true,            // an app left in the background for 10 min is closed (overlay/IdleApps.cs)
         gameInputs: true,           // (1.3.16) Game Mode remembered per input by APL Overlay (overlay/GameInputs.cs, #76)
         keepApltv: true,            // (1.3.16) APL TV stays open behind the launcher: not closed by Close Unused Apps nor Free Up Memory (#88)
+        prestartApltv: false,       // (1.3.17) after a full start, APL TV opened hidden behind the launcher (#88; LG with root: webos/service "prestart")
         pauseKey: "controlcenter",  // ⏯ in an app: "controlcenter" | "playpause", the app's own (overlay/Program.cs)
         startApp: "launcher",       // at power-on: "launcher" | "apltv" (APL Boot on Samsung, LG's Home page, MainActivity on Android)
         apltvHome: true,            // Home in APL TV: APL TV's Home page first, then the launcher (overlay/Program.cs, KeyService.kt, LG's Home page)

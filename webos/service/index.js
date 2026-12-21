@@ -397,7 +397,7 @@ var PRELOADED = { "com.webos.app.lgchannels": 1 };
 function idleLife(id, ev) {
     if (!id) return;
     homeLife(id, ev);
-    if (ev === "foreground") { frontApp = id; delete bgSince[id]; delete hidden[id]; }
+    if (ev === "foreground") { frontApp = id; delete bgSince[id]; delete hidden[id]; if (id === APLTV) prestartSeen(); }
     else if (ev === "background") { bgSince[id] = Date.now(); if (frontApp === id) frontApp = ""; }
     else if (ev === "launch" || ev === "splash") { if (frontApp !== id && !(id in bgSince)) { hidden[id] = true; bgSince[id] = Date.now(); } }
     else if (ev === "close" || ev === "stop") { delete bgSince[id]; delete hidden[id]; }
@@ -477,6 +477,95 @@ service.register("homeKey", function (message) {
     }
     message.respond({ returnValue: true, to: apltvHome && homeFrom === APLTV ? APLTV : "", back: APP });
 });
+
+/* ---------- (1.3.17) Prestart APL TV at Power-On (#88), rooted TV ----------
+   After a full start of the TV, a while after the launcher is up, APL TV is opened hidden, the way webOS opens its
+   own apps at boot (bootd: launch parameter launchedHidden, no splash): its page loads behind the launcher, nothing on
+   screen, no sound (it opens on its Home tab, so no start channel), and the first opening is warm. Keep APL TV Open
+   keeps it there. Asked by the launcher ("prestart" {params}) only with its setting on, Keep APL TV Open on, At
+   Power-On on the launcher and APL TV installed. Here: in the first 10 minutes after the TV started, once (/tmp), on
+   a TV with 1.5 GB of memory or more and 400 MB free at that moment, never when APL TV already runs, only with the
+   launcher in front (tried again every 30 s, 8 times). A TV that shows it anyway (APL TV in front within 5 s): the
+   launcher comes back at once, APL TV stays open behind it, and this TV is not asked again (PRESTART-shows). */
+var PRESTART_DONE = "/tmp/apl-prestart-apltv", PRESTART_SHOWS = ROOT_DIR + "/PRESTART-shows";
+var PRESTART_WAIT = 30000, PRESTART_KEYS = /^(profile|profileName|profileColor|profileKid)$/, prestartAt = 0;
+function memInfo() {
+    var m = { total: 0, free: 0 };
+    try {
+        String(fs.readFileSync("/proc/meminfo", "utf8")).split("\n").forEach(function (l) {
+            var r = /^(MemTotal|MemAvailable):\s+(\d+)/.exec(l);
+            if (r) m[r[1] === "MemTotal" ? "total" : "free"] = parseInt(r[2], 10);
+        });
+    } catch (e) {}
+    return m;
+}
+function uptimeS() {
+    try { return parseFloat(String(fs.readFileSync("/proc/uptime", "utf8")).split(" ")[0]) || 0; } catch (e) { return 0; }
+}
+service.register("prestart", guard(function (message) {
+    var p = message.payload || {}, mem = memInfo();
+    function no(why) { ssap.note("prestart APL TV: " + why); message.respond({ returnValue: true, started: false, why: why }); }
+    if (!ROOT) { message.respond({ returnValue: false, errorText: "not rooted", notRooted: true }); return; }
+    if (fs.existsSync(PRESTART_SHOWS)) { no("not on this TV, it showed APL TV (" + PRESTART_SHOWS + ")"); return; }
+    if (fs.existsSync(PRESTART_DONE)) { no("done once since the TV started"); return; }
+    if (uptimeS() > 600) { no("the TV started more than 10 minutes ago"); return; }
+    if (!keepApltv) { no("Keep APL TV Open is off"); return; }
+    if (mem.total && mem.total < 1536 * 1024) { no("not on a TV with " + Math.round(mem.total / 1024) + " MB of memory"); return; }
+    try { fs.writeFileSync(PRESTART_DONE, ""); } catch (e) { no("no mark in /tmp: " + (e.code || e)); return; }
+    // what APL TV is opened with: the launcher's profile, its Home tab (no start channel, nothing played)
+    var params = {}, given = p.params && typeof p.params === "object" ? p.params : {};
+    Object.keys(given).forEach(function (k) {
+        if (PRESTART_KEYS.test(k) && typeof given[k] === "string" && given[k].length <= 120) params[k] = given[k];
+    });
+    params.tab = "home";
+    params.prestart = "1";
+    params.launchedHidden = true;
+    ssap.note("prestart APL TV in " + PRESTART_WAIT / 1000 + " s");
+    message.respond({ returnValue: true, started: true, inMs: PRESTART_WAIT });
+    setTimeout(function () { prestartTry(params, 0); }, PRESTART_WAIT);
+}));
+function prestartTry(params, tries) {
+    function again(why) {
+        if (tries >= 7 || uptimeS() > 900) { ssap.note("prestart APL TV: given up, " + why); return; }
+        setTimeout(function () { prestartTry(params, tries + 1); }, 30000);
+    }
+    if (fs.existsSync(PRESTART_SHOWS)) return;
+    service.call("luna://com.webos.applicationManager/running", {}, function (m) {
+        var running = ((m && m.payload && m.payload.running) || []).some(function (a) { return a && a.id === APLTV; });
+        // At Power-On = APL TV, or opened by you meanwhile: nothing to do
+        if (running) { ssap.note("prestart APL TV: already open"); return; }
+        service.call("luna://com.webos.applicationManager/getForegroundAppInfo", {}, function (f) {
+            var front = String(f && f.payload && f.payload.appId || "");
+            if (front !== APP) { again((front || "nothing") + " in front"); return; }
+            var mem = memInfo();
+            if (mem.free && mem.free < 400 * 1024) { ssap.note("prestart APL TV: only " + Math.round(mem.free / 1024) + " MB free"); return; }
+            prestartAt = Date.now();
+            ssap.note("prestart APL TV: opening it hidden");
+            service.call("luna://com.webos.applicationManager/launch", { id: APLTV, noSplash: true, params: params }, function (r) {
+                var ok = !(r && r.payload && r.payload.returnValue === false);
+                if (!ok) { prestartAt = 0; ssap.note("prestart APL TV: refused, " + (r.payload.errorText || "?")); }
+            });
+            // the life events say so too (prestartSeen); asked as well, in case one is missed
+            [1500, 4000].forEach(function (ms) {
+                setTimeout(function () {
+                    if (!prestartAt) return;
+                    service.call("luna://com.webos.applicationManager/getForegroundAppInfo", {}, function (g) {
+                        if (String(g && g.payload && g.payload.appId || "") === APLTV) prestartSeen();
+                    });
+                }, ms);
+            });
+            setTimeout(function () { if (prestartAt) { prestartAt = 0; ssap.note("prestart APL TV: open behind the launcher"); } }, 5000);
+        });
+    });
+}
+// APL TV in front within 5 s of the hidden opening: this TV shows it. The launcher back at once, never again here.
+function prestartSeen() {
+    if (!prestartAt || Date.now() - prestartAt > 5000) return;
+    prestartAt = 0;
+    try { fs.writeFileSync(PRESTART_SHOWS, ""); } catch (e) {}
+    ssap.note("prestart APL TV: this TV showed it, the launcher back, not asked again");
+    service.call("luna://com.webos.applicationManager/launch", { id: APP }, function () {});
+}
 
 /* (1.3.16) From Your Phone (#85, #71): the page for the phone, phone.js */
 var phonePage = require("./phone.js");

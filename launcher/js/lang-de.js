@@ -934,5 +934,9 @@ window.APL_LANG_DE = {
     "Shows a code: scan it with your phone, and type Home Assistant's address and token there instead of with the remote.": "Zeigt einen Code: Scann ihn mit dem Handy und gib Adresse und Token von Home Assistant dort ein statt mit der Fernbedienung.",
     "A page on your phone: Home Assistant's address and token, the API keys, and a copy of your settings (app order, hidden apps, profiles, appearance) to keep and to send back after a reset.": "Eine Seite auf deinem Handy: Adresse und Token von Home Assistant, die API-Schlüssel und eine Kopie deiner Einstellungen (App-Reihenfolge, ausgeblendete Apps, Profile, Aussehen) zum Aufbewahren und zum Zurückschicken nach einem Zurücksetzen.",
     "Vetro Port": "Vetro-Port",
-    "Automatic finds Vetro on its own. If Link to Vetro says it is unreachable and Vetro uses another port (shown in Vetro's own app), choose that port here.": "Automatisch findet Vetro von selbst. Wenn Verbindung zu Vetro sagt, dass es nicht erreichbar ist, und Vetro einen anderen Port nutzt (in der Vetro-App selbst angezeigt), wähle diesen Port hier."
+    "Automatic finds Vetro on its own. If Link to Vetro says it is unreachable and Vetro uses another port (shown in Vetro's own app), choose that port here.": "Automatisch findet Vetro von selbst. Wenn Verbindung zu Vetro sagt, dass es nicht erreichbar ist, und Vetro einen anderen Port nutzt (in der Vetro-App selbst angezeigt), wähle diesen Port hier.",
+
+    /* 1.3.17: Prestart APL TV at Power-On (#88, LG with root) */
+    "Prestart APL TV at Power-On": "APL TV beim Einschalten vorladen",
+    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Nach einem vollständigen Einschalten des Fernsehers lädt APL TV eine halbe Minute später unsichtbar hinter dem Launcher, damit es beim ersten Mal sofort öffnet. Nichts erscheint und nichts spielt. Braucht APL TV offen lassen; nicht auf einem Fernseher mit zu wenig Speicher."
 };

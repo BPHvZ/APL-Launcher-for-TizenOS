@@ -412,6 +412,21 @@
         // At Power-On: kept by the service for LG's Home page at the next start-up
         P.onRoot(function (on) { if (on) P.service("startApp", { app: sys.pref("startApp") === "apltv" ? "apltv" : "launcher" }).catch(function () {}); });
         sys.onPref("startApp", function (v) { if (P.rooted) P.service("startApp", { app: v === "apltv" ? "apltv" : "launcher" }).catch(function () {}); });
+        /* (1.3.17) Prestart APL TV at Power-On (#88), off by default: asked once the Home Screen is up (launcher.js), with
+           APL TV installed, Keep APL TV Open on and At Power-On on the launcher. The service decides the rest (a full start
+           of the TV, once, its memory, the launcher in front) and opens APL TV hidden half a minute later, on the
+           launcher's profile and its Home tab (webos/service, "prestart"). Nothing is asked with the setting off. */
+        var prestartAsked = false;
+        P.prestart = function (list) {
+            if (prestartAsked || !sys.pref("prestartApltv") || sys.pref("keepApltv") === false || sys.pref("startApp") === "apltv") return;
+            if (!(list || []).some(function (a) { return a && a.id === "com.knikt.apltv"; })) return;
+            P.onRoot(function (on) {
+                if (!on || prestartAsked) return;
+                prestartAsked = true;
+                var profile = sys.profiles && sys.profiles.appData ? sys.profiles.appData("com.knikt.apltv") : null;
+                P.service("prestart", { params: profile || {} }).catch(function () {});
+            });
+        };
         sys.platform = "webos";
         sys.audio = audio;
         sys.network = network;

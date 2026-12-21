@@ -931,5 +931,9 @@ window.APL_LANG_FR = {
     "Shows a code: scan it with your phone, and type Home Assistant's address and token there instead of with the remote.": "Affiche un code : scanne-le avec ton téléphone et saisis dessus l'adresse et le jeton de Home Assistant au lieu de la télécommande.",
     "A page on your phone: Home Assistant's address and token, the API keys, and a copy of your settings (app order, hidden apps, profiles, appearance) to keep and to send back after a reset.": "Une page sur ton téléphone : l'adresse et le jeton de Home Assistant, les clés d'API, et une copie de tes réglages (ordre des apps, apps masquées, profils, apparence) à garder et à renvoyer après une réinitialisation.",
     "Vetro Port": "Port de Vetro",
-    "Automatic finds Vetro on its own. If Link to Vetro says it is unreachable and Vetro uses another port (shown in Vetro's own app), choose that port here.": "Automatique trouve Vetro tout seul. Si Liaison avec Vetro dit qu'il est injoignable et que Vetro utilise un autre port (affiché dans l'app Vetro elle-même), choisis ce port ici."
+    "Automatic finds Vetro on its own. If Link to Vetro says it is unreachable and Vetro uses another port (shown in Vetro's own app), choose that port here.": "Automatique trouve Vetro tout seul. Si Liaison avec Vetro dit qu'il est injoignable et que Vetro utilise un autre port (affiché dans l'app Vetro elle-même), choisis ce port ici.",
+
+    /* 1.3.17: Prestart APL TV at Power-On (#88, LG with root) */
+    "Prestart APL TV at Power-On": "Précharger APL TV à l'allumage",
+    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Après un allumage complet de la TV, APL TV se charge en cachette derrière le launcher une demi-minute plus tard : il s'ouvre tout de suite la première fois. Rien ne s'affiche et rien ne joue. Demande Garder APL TV ouvert ; pas sur une TV qui manque de mémoire."
 };

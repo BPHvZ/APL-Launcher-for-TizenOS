@@ -772,5 +772,9 @@ window.APL_LANG_MS = {
     "Sources": "Sumber",
     "OK": "OK",
     "Address": "Alamat",
-    "Token": "Token"
+    "Token": "Token",
+
+    /* 1.3.17: Prestart APL TV at Power-On (#88, LG with root) */
+    "Prestart APL TV at Power-On": "Pramuat APL TV Semasa Dihidupkan",
+    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Selepas TV dihidupkan sepenuhnya, APL TV dimuatkan secara tersembunyi di belakang pelancar setengah minit kemudian, jadi ia terbuka serta-merta kali pertama. Tiada apa-apa dipaparkan dan tiada apa-apa dimainkan. Perlukan Biarkan APL TV Terbuka; bukan pada TV yang kurang memori."
 };

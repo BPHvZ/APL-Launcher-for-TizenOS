@@ -890,5 +890,9 @@ window.APL_LANG_PL = {
     "Shows a code: scan it with your phone, and type Home Assistant's address and token there instead of with the remote.": "Pokazuje kod: zeskanuj go telefonem i wpisz tam adres i token Home Assistanta zamiast pilotem.",
     "A page on your phone: Home Assistant's address and token, the API keys, and a copy of your settings (app order, hidden apps, profiles, appearance) to keep and to send back after a reset.": "Strona w telefonie: adres i token Home Assistanta, klucze API oraz kopia ustawień (kolejność aplikacji, ukryte aplikacje, profile, wygląd) do zachowania i odesłania po resecie.",
     "Vetro Port": "Port Vetro",
-    "Automatic finds Vetro on its own. If Link to Vetro says it is unreachable and Vetro uses another port (shown in Vetro's own app), choose that port here.": "Automatycznie znajduje Vetro samo. Jeśli Połączenie z Vetro mówi, że jest nieosiągalne, a Vetro używa innego portu (widać go w samej aplikacji Vetro), wybierz tutaj ten port."
+    "Automatic finds Vetro on its own. If Link to Vetro says it is unreachable and Vetro uses another port (shown in Vetro's own app), choose that port here.": "Automatycznie znajduje Vetro samo. Jeśli Połączenie z Vetro mówi, że jest nieosiągalne, a Vetro używa innego portu (widać go w samej aplikacji Vetro), wybierz tutaj ten port.",
+
+    /* 1.3.17: Prestart APL TV at Power-On (#88, LG with root) */
+    "Prestart APL TV at Power-On": "Wczytuj APL TV po włączeniu",
+    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Po pełnym włączeniu telewizora APL TV wczytuje się w ukryciu za launcherem pół minuty później, więc za pierwszym razem otwiera się od razu. Nic się nie pokazuje i nic nie gra. Wymaga opcji Nie zamykaj APL TV; nie na telewizorze z małą ilością pamięci."
 };

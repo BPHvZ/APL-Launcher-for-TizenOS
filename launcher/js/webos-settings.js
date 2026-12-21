@@ -111,6 +111,14 @@
         }, function () { return t("Unavailable"); });
     }
     P.extraRows = function (node) {
+        // (1.3.17) Prestart APL TV at Power-On (#88), under Keep APL TV Open: the launcher's service opens APL TV hidden
+        // (rooted TV). Not on Samsung or Android: neither can open an app without showing it (webos-system.js P.prestart)
+        var keepAt = -1;
+        node.children.forEach(function (c, i) { if (c.type === "toggle" && c.key === "keepApltv") keepAt = i; });
+        if (keepAt >= 0 && P.rooted) {
+            node.children.splice(keepAt + 1, 0, { type: "toggle", label: t("Prestart APL TV at Power-On"), key: "prestartApltv",
+                desc: t("After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.") });
+        }
         if (node.label === t("Picture") && P.rooted) {
             var after = 0;
             node.children.forEach(function (c, i) { if (c.type === "tv" && c.id === "contrast") after = i + 1; });
