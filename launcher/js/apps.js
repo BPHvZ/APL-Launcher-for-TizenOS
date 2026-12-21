@@ -123,6 +123,7 @@
         // Examples for the PC preview
         { id: "IkWsFHtOY9.Stremio",       name: "Stremio",     icon: null },
         { id: "kIciSQlYEM.plex",          name: "Plex",        icon: null },
+        { id: "APLTVMedia.TV",            name: "APL TV",      icon: null },
         // Common Samsung apps (recognised by their name)
         { id: "demo.netflix",   name: "Netflix",          icon: null },
         { id: "demo.prime",     name: "Prime Video",      icon: null },

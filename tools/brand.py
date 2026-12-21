@@ -237,7 +237,7 @@ def apltv_logo(height):
     """APL TV's mark and "APL TV", white on transparent, height px high (the mark's height)."""
     mark = src("mark-tv.png")
     mw = int(round(mark.size[0] * height / float(mark.size[1])))
-    cap = height * 0.34
+    cap = height * 0.38
     probe = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
     size = cap / 0.727
     parts = [("APL ", "Bold", (255, 255, 255, 255)), ("TV", "Regular", (232, 232, 236, 255))]
@@ -253,7 +253,7 @@ def apltv_tile():
     """500 x 300, the logo on a plain dark (the launcher cuts the logo out of a plain background for the Large Logo
     and Sheets of Light backgrounds)."""
     tile = Image.new("RGBA", (500, 300), APLTV_BG + (255,))
-    logo = apltv_logo(116)
+    logo = apltv_logo(126)
     tile.alpha_composite(logo, ((500 - logo.size[0]) // 2, (300 - logo.size[1]) // 2))
     return tile.convert("RGB")
 
