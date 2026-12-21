@@ -1,6 +1,9 @@
 // ============================================================
 //  make-art.mjs — generates, for each app in tools/art/apps.json:
 //    launcher/images/apps/<key>-tile.png  (500x300, tile in the style of a tvOS icon)
+//      tileName: another file name (<tileName>-tile.png): a new name for a new picture, so that screens
+//      that update themselves read it from GitHub instead of the old one they have installed
+//      artRev: raise it when the tile or the colour change, so that the backgrounds made from them are made again
 //  then rewrites launcher/js/catalog.js.
 //
 //  Logo sources (free, no key):
@@ -183,12 +186,13 @@ for (const app of spec) {
         }
         await document.fonts.ready;
       }, { raw, ko: app.logo.knockout || null, crop: !!app.logo.crop, rot: app.logo.rotate || 0, icon: !!app.logo.icon, kind, tileBg: !!(app.tile && app.tile.bg) });
-      await (await page.$("#tile")).screenshot({ path: join(OUT, `${app.key}-tile.png`) });
+      await (await page.$("#tile")).screenshot({ path: join(OUT, `${app.tileName || app.key}-tile.png`) });
     }
     const dir = "images/" + (argv("--out") || "apps");
     catalog.push({ key: app.key, name: app.name, eyebrow: app.eyebrow, accent: app.accent,
-      match: app.match, ids: app.ids, tile: `${dir}/${app.key}-tile.png`,
-      ...(app.system ? { system: true } : {}), ...(app.hide ? { hide: true } : {}), ...(app.live ? { live: app.live } : {}) });
+      match: app.match, ids: app.ids, tile: `${dir}/${app.tileName || app.key}-tile.png`,
+      ...(app.system ? { system: true } : {}), ...(app.hide ? { hide: true } : {}), ...(app.live ? { live: app.live } : {}),
+      ...(app.artRev ? { artRev: app.artRev } : {}) });
     console.log("✓", app.name);
   } catch (e) {
     console.log("✗", app.name, "-", e.message);

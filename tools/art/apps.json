@@ -208,6 +208,8 @@
     },
     {
       "key": "apltv",
+      "tileName": "apltv2",
+      "artRev": 2,
       "name": "APL TV",
       "eyebrow": "TELEVISION",
       "accent": "#dd2520",

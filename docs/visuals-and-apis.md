@@ -37,6 +37,8 @@ Each entry can also take these flags:
 | `system` | show a Samsung app despite its system ID |
 | `hide` | never show the app |
 | `live` | live Top Shelf source: `trending`, `anime`, `youtube`, `youtube-music`, `games`, `gamepass`, `sports` or `dailymotion` |
+| `tileName` | another name for the tile's file (`<tileName>-tile.png`). A changed picture gets a new name: screens that update themselves read it from GitHub instead of the one they have installed |
+| `artRev` | raise it when the tile or the accent change: the backgrounds already made from them on each screen are made again |
 
 Apps without live content get a background drawn on the screen in their brand colours (`genart.js`, below), like tvOS.
 

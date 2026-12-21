@@ -169,6 +169,7 @@
             tile: asset(m.tile) || null,
             key: m.key || null,
             live: m.live || null,             // "youtube" for TizenTube             // full-frame artwork of the tile (like tvOS icons)
+            artRev: m.artRev || 0,            // a new tile or colour in the catalog: its backgrounds are made again (genart.js)
             favorite: favorites().indexOf(app.id) !== -1 || isTizenTube(app.id, app.name)
         };
     }

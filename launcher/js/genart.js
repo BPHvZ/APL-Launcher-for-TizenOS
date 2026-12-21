@@ -540,7 +540,8 @@
     function stored(app) {
         try {
             var r = JSON.parse(global.localStorage.getItem(PREFIX + app.id) || "null");
-            return r && r.v === VERSION && r.of === String(app.icon || "") && (r.mode || "logo") === bgMode() ? r : null;
+            return r && r.v === VERSION && r.of === String(app.icon || "") && (r.mode || "logo") === bgMode() &&
+                (r.rev || 0) === (app.artRev || 0) ? r : null;
         } catch (e) { return null; }
     }
     function put(app, r) {
@@ -603,6 +604,7 @@
             var out = paint(app, got[0], got[1]);
             out.v = VERSION;
             out.of = String(app.icon || "");
+            out.rev = app.artRev || 0;                                 // the catalog's revision of its tile and colour
             put(app, out);
             return use(app, out);
         }).catch(function () { return false; });

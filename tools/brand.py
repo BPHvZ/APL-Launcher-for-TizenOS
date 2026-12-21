@@ -10,7 +10,7 @@ launcher/icon.png is the 512 px icon (Samsung, the Setup, the Homebrew Channel, 
 launcher/images/mark.png the A alone (LG's splash).
 
     python tools/brand.py      makes again what is kept in the repository from these sources: APL TV's tile
-                               (launcher/images/apps/apltv-tile.png) and its logo for tools/art (tools/art/logos/apltv.png)
+                               (launcher/images/apps/apltv2-tile.png) and its logo for tools/art (tools/art/logos/apltv.png)
 
 tools/make-android.py uses it at each build for the Android icons: the adaptive icon (background, foreground and
 monochrome layers, so that a phone's launcher cuts it to its own shape instead of shrinking a square into a
@@ -259,6 +259,6 @@ def apltv_tile():
 
 
 if __name__ == "__main__":
-    apltv_tile().save(os.path.join(ROOT, "launcher", "images", "apps", "apltv-tile.png"), optimize=True)
+    apltv_tile().save(os.path.join(ROOT, "launcher", "images", "apps", "apltv2-tile.png"), optimize=True)
     apltv_logo(285).save(os.path.join(ROOT, "tools", "art", "logos", "apltv.png"), optimize=True)
-    print("launcher/images/apps/apltv-tile.png and tools/art/logos/apltv.png made")
+    print("launcher/images/apps/apltv2-tile.png and tools/art/logos/apltv.png made")

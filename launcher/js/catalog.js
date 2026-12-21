@@ -157,8 +157,9 @@ window.APL_CATALOG = [
       "APLTVMedia.TV",
       "com.knikt.apltv"
     ],
-    "tile": "images/apps/apltv-tile.png",
-    "live": "trending"
+    "tile": "images/apps/apltv2-tile.png",
+    "live": "trending",
+    "artRev": 2
   },
   {
     "key": "samsungtvplus",
