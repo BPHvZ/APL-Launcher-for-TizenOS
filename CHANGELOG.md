@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0
+- **Prestart APL TV at Power-On** (#88), off by default, LG with root (Homebrew Channel). Settings > Apps, under Keep APL TV Open: after a full start of the TV, the launcher opens APL TV hidden behind the Home Screen, on its Home tab so that nothing plays, the way webOS opens its own apps at start-up. The first press on APL TV then shows it at once. Once per start-up, only with Keep APL TV Open on, enough memory free and the launcher in front; a TV that shows APL TV anyway gets the launcher back at once and is not asked again. Not on Samsung (web apps can no longer start hidden there since the 2019 TVs) nor Android.
+- **Close Unused Apps works again on LG** with Keep APL TV Open. Since 1.3.16 the TV's helper service stopped on an error half a minute after each start, so unused apps were never closed.
+
 ## 1.3.16
 - **From Your Phone** (#85, #71). Settings > General & Privacy > From Your Phone (also under Online Services and next to Home Assistant) shows a code: scanned with a phone on the same network, it opens a page served by the screen itself, only while the code is shown (15 minutes at most, a new code each time). There: Home Assistant's address and token (checked, then the Home tile appears), the TMDB, YouTube and Fanart.tv keys, and a copy of the launcher's settings to keep on the phone (app order, hidden apps, folders, profiles, appearance; never the Home Assistant token or the keys) and to send back after a reset. On Samsung, LG and Android.
 - **Vetro's port** (#75). Settings > Support > About This Screen > Vetro Port: Automatic, or the port Vetro shows in its own app (8000 and others). APL Launcher Setup also asks for it when Vetro does not answer. The launcher, its bridge and APL Overlay then use that port, without searching; in Automatic, the first request waits for the search instead of failing, and Link to Vetro says why it was not found.

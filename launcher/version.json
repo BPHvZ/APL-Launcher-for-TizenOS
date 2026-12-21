@@ -1,8 +1,8 @@
 {
- "version": "1.3.16",
+ "version": "1.4.0",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "From Your Phone (Home Assistant, keys, a copy of the settings), Vetro's port, Keep APL TV Open, Game Mode per input, Supporter, smoother on weak Android chips",
+ "notes": "Prestart APL TV at Power-On on LG, Close Unused Apps fixed on LG",
  "scripts": [
   "js/diag.js",
   "js/webos.js",
