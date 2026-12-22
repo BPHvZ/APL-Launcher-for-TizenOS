@@ -115,15 +115,17 @@
     /* ---------- 2. TMDB: streaming services in the screen's country ---------- */
     var providersP = null;
     function providers() {
-        if (!KEYS.tmdb) return Promise.resolve([]);
+        // the screen's TMDB key, or APL Suite's data server without one (liveshelf.js, 1.4.2)
+        if (!(APL.tmdbOk ? APL.tmdbOk() : KEYS.tmdb)) return Promise.resolve([]);
         if (providersP) return providersP;
         var region = APL.live ? APL.live.region() : "FR";                // a list per country (what streams there)
         var c = cacheGet("__providers" + region);
         if (c && !c.miss && Date.now() - c.t < 7 * DAY) return (providersP = Promise.resolve(c.list));
-        var q = "?api_key=" + KEYS.tmdb + "&watch_region=" + region + "&language=" + APL.locale;
+        var q = "watch_region=" + region + "&language=" + APL.locale;
+        function url(kind) { return APL.tmdbUrl ? APL.tmdbUrl("/watch/providers/" + kind, q) : TMDB + "/watch/providers/" + kind + "?api_key=" + KEYS.tmdb + "&" + q; }
         providersP = Promise.all([
-            getJson(TMDB + "/watch/providers/tv" + q).catch(function () { return { results: [] }; }),
-            getJson(TMDB + "/watch/providers/movie" + q).catch(function () { return { results: [] }; })
+            getJson(url("tv")).catch(function () { return { results: [] }; }),
+            getJson(url("movie")).catch(function () { return { results: [] }; })
         ]).then(function (r) {
             var seen = {}, list = [];
             r[0].results.concat(r[1].results).forEach(function (p) {

@@ -521,6 +521,8 @@ window.APL_LANG_PT = {
     "TMDB Key": "Chave do TMDB",
     "Configured": "Configurada",
     "Missing": "Ausente",
+    "Not needed": "Não é necessária",
+    "Optional: films and series in What's Popular come through APL Suite's server. A key of your own, set in APL Launcher Setup, is used first.": "Opcional: os filmes e séries de « Em alta » chegam pelo servidor do APL Suite. Sua própria chave, definida no APL Launcher Setup, é usada primeiro.",
     "YouTube Key": "Chave do YouTube",
     "Family Friendly": "Para toda a família",
     "What's Popular leaves out what is for adults: films and series rated 16 and above, music videos and age-restricted videos. Per profile.": "Em alta deixa de fora o que é para adultos: filmes e séries para maiores de 16 anos, videoclipes e vídeos com restrição de idade. Por perfil.",

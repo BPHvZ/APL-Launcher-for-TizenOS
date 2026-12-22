@@ -418,6 +418,8 @@ window.APL_LANG_MS = {
     "TMDB Key": "Kunci TMDB",
     "Configured": "Dikonfigurasi",
     "Missing": "Tiada",
+    "Not needed": "Tidak perlu",
+    "Optional: films and series in What's Popular come through APL Suite's server. A key of your own, set in APL Launcher Setup, is used first.": "Pilihan: filem dan siri dalam Apa Yang Popular datang melalui pelayan APL Suite. Kunci anda sendiri, yang ditetapkan dalam APL Launcher Setup, digunakan dahulu.",
     "YouTube Key": "Kunci YouTube",
     "Family Friendly": "Mesra Keluarga",
     "What's Popular leaves out what is for adults: films and series rated 16 and above, music videos and age-restricted videos. Per profile.": "Popular tidak memaparkan kandungan dewasa: filem dan siri 16 tahun ke atas, video muzik dan video berhad umur. Bagi setiap profil.",

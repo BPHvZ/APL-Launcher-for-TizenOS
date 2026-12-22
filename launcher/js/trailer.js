@@ -83,11 +83,14 @@
 
     /* The title on the wall, as TMDB knows it: a search, then the best match by
        name and year. JustWatch hands out a title and a year, not a TMDB id. */
+    /* TMDB with the screen's key, or APL Suite's data server without one (liveshelf.js, 1.4.2) */
+    function tmdb(path, query) {
+        return APL.tmdbUrl ? APL.tmdbUrl(path, query) : TMDB + path + "?api_key=" + KEYS.tmdb + "&" + query;
+    }
     function findId(pick) {
-        var q = TMDB + "/search/multi?api_key=" + KEYS.tmdb + "&include_adult=false&language=en-US&query=" +
-                encodeURIComponent(pick.title);
+        var q = "include_adult=false&language=en-US&query=" + encodeURIComponent(pick.title);
         if (pick.year) q += "&year=" + encodeURIComponent(pick.year);
-        return getJson(q).then(function (j) {
+        return getJson(tmdb("/search/multi", q)).then(function (j) {
             var want = norm(pick.title), best = null, top = 0;
             (j.results || []).forEach(function (r) {
                 if (!r || (r.media_type !== "movie" && r.media_type !== "tv")) return;
@@ -105,8 +108,7 @@
     function findKey(found) {
         /* The screen's language first (an Italian trailer on an Italian screen, #56), then English */
         var mine = String(APL.contentLang || "en");
-        var q = TMDB + "/" + found.kind + "/" + found.id + "/videos?api_key=" + KEYS.tmdb + "&include_video_language=" + mine + ",en,null";
-        return getJson(q).then(function (j) {
+        return getJson(tmdb("/" + found.kind + "/" + found.id + "/videos", "include_video_language=" + mine + ",en,null")).then(function (j) {
             var list = (j.results || []).filter(function (v) {
                 return v && v.site === "YouTube" && v.key;
             });
@@ -425,7 +427,7 @@
         onEnd = done || null;
         stop();
         if (!pref("trailers")) return;
-        if (!KEYS.tmdb) return;
+        if (!(APL.tmdbOk ? APL.tmdbOk() : KEYS.tmdb)) return;
         /* No title on the wall means no trailer: the app's own first pick is not
            a title the viewer is looking at. */
         if (!pick || !pick.title) return;

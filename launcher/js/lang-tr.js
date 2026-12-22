@@ -473,6 +473,8 @@ window.APL_LANG_TR = {
     "TMDB Key": "TMDB anahtarı",
     "Configured": "Yapılandırıldı",
     "Missing": "Eksik",
+    "Not needed": "Gerekli değil",
+    "Optional: films and series in What's Popular come through APL Suite's server. A key of your own, set in APL Launcher Setup, is used first.": "İsteğe bağlı: Popüler olanlar'daki filmler ve diziler APL Suite sunucusundan gelir. APL Launcher Setup'ta girdiğiniz kendi anahtarınız önce kullanılır.",
     "YouTube Key": "YouTube anahtarı",
     "Family Friendly": "Aile Dostu",
     "What's Popular leaves out what is for adults: films and series rated 16 and above, music videos and age-restricted videos. Per profile.": "Popüler olanlar yetişkinlere yönelik içeriği dışarıda bırakır: 16 yaş ve üstü filmler ve diziler, müzik videoları ve yaş sınırlı videolar. Profil başına.",

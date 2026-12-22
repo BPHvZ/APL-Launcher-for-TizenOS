@@ -518,6 +518,8 @@ window.APL_LANG_DE = {
     "TMDB Key": "TMDB-Schlüssel",
     "Configured": "Eingerichtet",
     "Missing": "Fehlt",
+    "Not needed": "Nicht nötig",
+    "Optional: films and series in What's Popular come through APL Suite's server. A key of your own, set in APL Launcher Setup, is used first.": "Optional: Filme und Serien unter „Was gerade beliebt ist“ kommen über den Server von APL Suite. Ein eigener Schlüssel, in APL Launcher Setup eingetragen, hat Vorrang.",
     "YouTube Key": "YouTube-Schlüssel",
     "Family Friendly": "Familienfreundlich",
     "What's Popular leaves out what is for adults: films and series rated 16 and above, music videos and age-restricted videos. Per profile.": "„Was gerade beliebt ist“ lässt Inhalte für Erwachsene weg: Filme und Serien ab 16, Musikvideos und altersbeschränkte Videos. Pro Profil.",

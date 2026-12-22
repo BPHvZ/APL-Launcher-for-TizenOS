@@ -670,7 +670,7 @@
        not be seen otherwise. */
     var trendN = 0;
     function trendCard() {
-        if (!APL.live || !APL.live.keys().tmdb || !APL.live.hasSource({ live: "trending" })) return Promise.resolve(null);
+        if (!APL.live || !(APL.live.keys().tmdb || APL.live.keys().tmdbServer) || !APL.live.hasSource({ live: "trending" })) return Promise.resolve(null);
         return APL.live.itemsNow({ live: "trending" }).then(function (items) {
             var rated = (items || []).filter(function (i) { return i.rating && i.card; });
             if (!rated.length) return null;

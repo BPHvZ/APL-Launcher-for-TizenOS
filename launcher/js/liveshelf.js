@@ -9,7 +9,8 @@
      Smart Hub        the app's own rows for Samsung's home (Plex's Continue Watching,
                       Spotify's mixes…), first when there are some — Vetro
      TMDB             current movies and series per service, in the screen's country
-                      (Netflix, Prime Video, Disney+, CANAL+, TF1+, M6+…) — key
+                      (Netflix, Prime Video, Disney+, CANAL+, TF1+, M6+…) — the screen's own key,
+                      else APL Suite's data server (APL TV's), which asks TMDB with its own (1.4.2)
      YouTube Data API trending videos in the screen's country, for TizenTube — key
      Apple (RSS feed) Top albums in the screen's country for music apps — no key
      Fanart.tv        textless HD backgrounds — key (optional)
@@ -266,6 +267,29 @@
 
     var TMDB = "https://api.themoviedb.org/3";
     var IMG = "https://image.tmdb.org/t/p/";
+    /* (1.4.2) TMDB without a key of the screen's own: APL Suite's data server (APL TV's) asks TMDB with its key,
+       keeps the answers (an hour for what is trending, a day for the rest) and gives them as TMDB does. A screen
+       with no key showed only a colour on Netflix, Prime Video and the like (Reddit). Only what that server
+       forwards: /find (an IMDb id) still needs the screen's key. Not from the online demo, which shows its
+       own films: anyone on the web would ask it. The pictures still come from TMDB, which needs no key. */
+    var DATA_TMDB = "https://apl-tv-data.apl-tv.workers.dev/v1/tmdb";
+    var SERVER_PATH = /^\/(search\/multi|discover\/(movie|tv)|trending\/all\/week|watch\/providers\/(movie|tv)|(movie|tv)\/\d{1,9}(\/(videos|release_dates|content_ratings|external_ids|images))?)$/;
+    function viaServer() {
+        return !KEYS.tmdb && (!APL.sys.PREVIEW || /^(localhost|127\.0\.0\.1)$/.test(String(global.location && global.location.hostname)));
+    }
+    function hasTmdb() { return !!KEYS.tmdb || viaServer(); }
+    /* path: "/discover/tv"; query: "language=fr-FR&…" without a key. null: no way to ask it. */
+    function tmdbUrl(path, query) {
+        if (KEYS.tmdb) return TMDB + path + "?api_key=" + KEYS.tmdb + (query ? "&" + query : "");
+        if (!viaServer() || !SERVER_PATH.test(path)) return null;
+        return DATA_TMDB + path + (query ? "?" + query : "");
+    }
+    function tmdbGet(path, query) {
+        var u = tmdbUrl(path, query);
+        return u ? getJson(u) : Promise.reject(new Error("no TMDB key"));
+    }
+    APL.tmdbUrl = tmdbUrl;              // autoart.js, trailer.js
+    APL.tmdbOk = hasTmdb;
     /* The full-screen pictures' size: TMDB's own on a page drawn in 4K (LG, js/webos.js sets APL_HIRES),
        where a 780 or 1280 px wide picture showed its title logo blurred; Samsung keeps its sizes. */
     function big(size) { return global.APL_HIRES ? "original" : size; }
@@ -284,7 +308,7 @@
     function fanart(r) {
         if (!KEYS.fanart) return Promise.resolve(null);
         var idP = r._kind === "movie" ? Promise.resolve({ path: "movies/" + r.id })
-            : getIds(TMDB + "/tv/" + r.id + "/external_ids?api_key=" + KEYS.tmdb)
+            : getIds(tmdbUrl("/tv/" + r.id + "/external_ids"))
                 .then(function (x) { return x.tvdb_id ? { path: "tv/" + x.tvdb_id } : null; });
         return idP.then(function (id) {
             if (!id) return null;
@@ -310,7 +334,7 @@
     /* The rating of a TMDB result: IMDb if there is one, else TMDB. */
     function noteFor(r, imdbId) {
         var other = { rating: ratingOf(r), ratingFrom: "TMDB" };
-        var id = imdbId ? Promise.resolve(imdbId) : getIds(TMDB + "/" + r._kind + "/" + r.id + "/external_ids?api_key=" + KEYS.tmdb).then(function (x) { return x.imdb_id; });
+        var id = imdbId ? Promise.resolve(imdbId) : getIds(tmdbUrl("/" + r._kind + "/" + r.id + "/external_ids")).then(function (x) { return x.imdb_id; });
         return id.then(function (i) { return i ? imdbRating(r._kind, i) : null; }).then(function (n) {
             return n ? { rating: n, ratingFrom: "IMDb" } : other;
         }, function () { return other; });
@@ -376,7 +400,7 @@
     function ageOk(r) {
         if (r.adult) return Promise.resolve(false);
         var path = r._kind === "tv" ? "/tv/" + r.id + "/content_ratings" : "/movie/" + r.id + "/release_dates";
-        return getJson(TMDB + path + "?api_key=" + KEYS.tmdb).then(function (j) {
+        return tmdbGet(path, "").then(function (j) {
             var by = {};
             (j.results || []).forEach(function (x) {
                 var v = x.rating || "", rank = 99;
@@ -403,11 +427,11 @@
 
     /* Popular movies and series on a service (Netflix, Prime Video…) in the screen's country. */
     function tmdb(providerId) {
-        var common = "api_key=" + KEYS.tmdb + "&language=" + (APL.contentLocale || APL.locale) + "&watch_region=" + REGION +
+        var common = "language=" + (APL.contentLocale || APL.locale) + "&watch_region=" + REGION +
                      "&with_watch_providers=" + encodeURIComponent(providerId) + "&sort_by=popularity.desc";
         return Promise.all([
-            getJson(TMDB + "/discover/tv?" + common).catch(function () { return { results: [] }; }),
-            getJson(TMDB + "/discover/movie?" + common).catch(function () { return { results: [] }; })
+            tmdbGet("/discover/tv", common).catch(function () { return { results: [] }; }),
+            tmdbGet("/discover/movie", common).catch(function () { return { results: [] }; })
         ]).then(function (res) {
             return pick((res[0].results || []).map(kind("tv")).concat((res[1].results || []).map(kind("movie")))).then(decorate);
         });
@@ -415,7 +439,7 @@
 
     /* Trending titles of the week, all services (movie and series websites). */
     function trending() {
-        return getJson(TMDB + "/trending/all/week?api_key=" + KEYS.tmdb + "&language=" + (APL.contentLocale || APL.locale)).then(function (j) {   // the TV's language, like the others (#56: Nuvio in English)
+        return tmdbGet("/trending/all/week", "language=" + (APL.contentLocale || APL.locale)).then(function (j) {   // the TV's language, like the others (#56: Nuvio in English)
             return pick((j.results || []).filter(function (r) { return r.media_type === "movie" || r.media_type === "tv"; })
                 .map(function (r) { r._kind = r.media_type; return r; })).then(decorate);
         });
@@ -423,10 +447,10 @@
 
     /* Popular Japanese anime (anime websites and apps). */
     function anime() {
-        var q = "api_key=" + KEYS.tmdb + "&language=" + (APL.contentLocale || APL.locale) + "&with_genres=16&with_original_language=ja&sort_by=popularity.desc";
+        var q = "language=" + (APL.contentLocale || APL.locale) + "&with_genres=16&with_original_language=ja&sort_by=popularity.desc";
         return Promise.all([
-            getJson(TMDB + "/discover/tv?" + q).catch(function () { return { results: [] }; }),
-            getJson(TMDB + "/discover/movie?" + q).catch(function () { return { results: [] }; })
+            tmdbGet("/discover/tv", q).catch(function () { return { results: [] }; }),
+            tmdbGet("/discover/movie", q).catch(function () { return { results: [] }; })
         ]).then(function (res) {
             return pick((res[0].results || []).map(kind("tv")).concat((res[1].results || []).map(kind("movie")))).then(decorate);
         });
@@ -829,7 +853,7 @@
            is why TizenTube showed a Blender Studio film in the preview: a film
            that app does not have. Those apps keep their artwork until their own
            source (a YouTube key, a website) answers. */
-        if (APL.sys.PREVIEW && !KEYS.tmdb && (TMDB_PROVIDERS[app.key] || app.tmdbProvider)) return demoSource(app);
+        if (APL.sys.PREVIEW && !hasTmdb() && (TMDB_PROVIDERS[app.key] || app.tmdbProvider)) return demoSource(app);
         if (app.live === "youtube") return KEYS.youtube ? { id: "youtube", load: function () { return youtube(); } } : null;
         // Family Friendly: the top albums rather than the music videos
         if (app.live === "youtube-music") return KEYS.youtube && !family() ? { id: "youtube-10", load: function () { return youtube("10"); } }
@@ -841,11 +865,11 @@
         if (ck && CONSOLES[ck]) return { id: "console-" + ck, load: function () { return consoleGames(ck); } };
         if (app.live === "sports") return { id: "sports", load: sports };
         if (app.live === "dailymotion") return { id: "dailymotion", load: dailymotion };
-        if (app.live === "trending") return KEYS.tmdb ? { id: "trending", load: trending } : null;
-        if (app.live === "anime") return KEYS.tmdb ? { id: "anime", load: anime } : null;
+        if (app.live === "trending") return hasTmdb() ? { id: "trending", load: trending } : null;
+        if (app.live === "anime") return hasTmdb() ? { id: "anime", load: anime } : null;
         // Streaming service: known in advance, or recognised automatically (autoart.js)
         var p = TMDB_PROVIDERS[app.key] || app.tmdbProvider;
-        if (p && KEYS.tmdb) return { id: "tmdb-" + p, load: function () { return tmdb(p); } };
+        if (p && hasTmdb()) return { id: "tmdb-" + p, load: function () { return tmdb(p); } };
         if (MUSIC_KEYS[app.key] || app.music) return { id: "music-" + REGION, load: appleCharts };
         return null;
     }
@@ -881,8 +905,8 @@
         return flat(a) === flat(b);
     }
     function searchArt(title, year) {
-        if (!KEYS.tmdb || !title) return Promise.resolve(null);
-        return getJson(TMDB + "/search/multi?api_key=" + KEYS.tmdb + "&language=" + (APL.contentLocale || APL.locale) + "&query=" + encodeURIComponent(title)).then(function (d) {
+        if (!hasTmdb() || !title) return Promise.resolve(null);
+        return tmdbGet("/search/multi", "language=" + (APL.contentLocale || APL.locale) + "&query=" + encodeURIComponent(title)).then(function (d) {
             var found = (d.results || []).filter(function (r) { return r.backdrop_path && (r.media_type === "tv" || r.media_type === "movie"); });
             // The same title (and the same year, if the provider gives it) before the first one found
             var exact = found.filter(function (r) { return same(r.name || r.title, title) || same(r.original_name || r.original_title, title); });
@@ -896,19 +920,19 @@
     /* The official title logo of a film or a series (TMDB, the same picture the cards lay over a
        backdrop): the wall shows it in place of the name when one exists. */
     function logoArt(title, year) {
-        if (!KEYS.tmdb || !title) return Promise.resolve("");
+        if (!hasTmdb() || !title) return Promise.resolve("");
         function pickLogo(list, lang) {
             return (list || []).filter(function (b) { return b.iso_639_1 === lang && b.file_path; })
                 .sort(function (a, b) { return (b.vote_average || 0) - (a.vote_average || 0); })[0];
         }
-        return getJson(TMDB + "/search/multi?api_key=" + KEYS.tmdb + "&language=" + (APL.contentLocale || APL.locale) + "&query=" + encodeURIComponent(title)).then(function (d) {
+        return tmdbGet("/search/multi", "language=" + (APL.contentLocale || APL.locale) + "&query=" + encodeURIComponent(title)).then(function (d) {
             var found = (d.results || []).filter(function (r) { return r.media_type === "tv" || r.media_type === "movie"; });
             var exact = found.filter(function (r) { return same(r.name || r.title, title) || same(r.original_name || r.original_title, title); });
             var dated = exact.filter(function (r) { return year && String(r.first_air_date || r.release_date || "").substr(0, 4) === year; });
             var hit = dated[0] || exact[0] || found[0];
             if (!hit) return "";
             var kind = hit.media_type === "tv" ? "tv" : "movie";
-            return getJson(TMDB + "/" + kind + "/" + hit.id + "/images?api_key=" + KEYS.tmdb + "&include_image_language=" + (APL.contentLang || APL.lang) + ",en,null").then(function (im) {
+            return tmdbGet("/" + kind + "/" + hit.id + "/images", "include_image_language=" + (APL.contentLang || APL.lang) + ",en,null").then(function (im) {
                 var logo = pickLogo(im.logos, APL.contentLang || APL.lang) || pickLogo(im.logos, "en");
                 return logo ? IMG + big("w500") + logo.file_path : "";
             });
@@ -922,7 +946,7 @@
     function cardSize() { return global.APL_HIRES ? "w1280" : "w780"; }
     function keyArt(hit) {
         var plain = { image: IMG + cardSize() + hit.backdrop_path };
-        return getJson(TMDB + "/" + hit._kind + "/" + hit.id + "/images?api_key=" + KEYS.tmdb + "&include_image_language=" + (APL.contentLang || APL.lang) + ",en,null").then(function (im) {
+        return tmdbGet("/" + hit._kind + "/" + hit.id + "/images", "include_image_language=" + (APL.contentLang || APL.lang) + ",en,null").then(function (im) {
             function best(list, lang) {
                 return (list || []).filter(function (b) { return b.iso_639_1 === lang && b.file_path; })
                     .sort(function (a, b) { return (b.vote_average || 0) - (a.vote_average || 0); })[0];
@@ -964,7 +988,7 @@
         noteOf: noteOf,
         metaOf: metaOf,
         hasSource: function (app) { return !!sourceFor(app); },
-        keys: function () { return { tmdb: !!KEYS.tmdb, youtube: !!KEYS.youtube, fanart: !!KEYS.fanart }; },
+        keys: function () { return { tmdb: !!KEYS.tmdb, tmdbServer: viaServer(), youtube: !!KEYS.youtube, fanart: !!KEYS.fanart }; },
         region: function () { return REGION; }                           // the screen's country (autoart.js too)
     };
 })(window);

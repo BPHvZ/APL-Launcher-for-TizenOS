@@ -120,8 +120,12 @@
                         dynamic(APL.t("Add a Picture From a USB Stick"), usbPictures,
                             APL.t("The pictures of the USB stick plugged into the screen: OK on one makes it the wallpaper, the size of the screen. Twelve are kept.")) : null,
                     menu(APL.t("Online Services"), "globe", [
-                        info(APL.t("TMDB Key"), function () { return APL.live && APL.live.keys().tmdb ? APL.t("Configured") : APL.t("Missing"); },
-                            APL.t("Films and series in What's Popular. Set it in APL Launcher Setup.")),
+                        // (1.4.2) without one, What's Popular comes through APL Suite's data server (liveshelf.js)
+                        info(APL.t("TMDB Key"), function () {
+                                var k = APL.live && APL.live.keys();
+                                return k && k.tmdb ? APL.t("Configured") : k && k.tmdbServer ? APL.t("Not needed") : APL.t("Missing");
+                            },
+                            APL.t("Optional: films and series in What's Popular come through APL Suite's server. A key of your own, set in APL Launcher Setup, is used first.")),
                         info(APL.t("YouTube Key"), function () { return APL.live && APL.live.keys().youtube ? APL.t("Configured") : APL.t("Missing"); },
                             APL.t("Optional: trending videos in TizenTube's Top Shelf.")),
                         info(APL.t("Fanart.tv Key"), function () { return APL.live && APL.live.keys().fanart ? APL.t("Configured") : APL.t("Missing"); },

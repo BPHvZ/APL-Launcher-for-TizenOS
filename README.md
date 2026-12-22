@@ -64,7 +64,7 @@ For every TV, rooted or not. Windows 10 or 11, on the same network as the TV.
 
    <img src="docs/images/setup/en-your-tv.png" alt="APL Launcher Setup: choose your TV" width="720">
 
-3. **Type the TV's IP address** (or click **Find**) and click **Install**. Add your free TMDB, YouTube and Fanart.tv keys if you have them: they bring the live Top Shelf and the artwork.
+3. **Type the TV's IP address** (or click **Find**) and click **Install**. Add your free YouTube and Fanart.tv keys if you have them. A TMDB key is optional since 1.4.2: without one, the films and series of the live Top Shelf come through APL Suite's server.
 
    <img src="docs/images/setup/en-install-lg.png" alt="APL Launcher Setup: install on an LG TV" width="720">
 
