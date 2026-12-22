@@ -538,6 +538,8 @@ window.APL_LANG_PL = {
     "Automatic follows the screen's language. The launcher restarts to apply it.": "Automatycznie: zgodnie z językiem ekranu. Launcher uruchomi się ponownie, aby go zastosować.",
     "24-Hour Time": "Zegar 24-godzinny",
     "Time format on the Home Screen and in Control Center.": "Format godziny na ekranie głównym i w Centrum sterowania.",
+    "Clock": "Zegar",
+    "The time the launcher shows. Some TVs give their apps a time an hour off their own clock: choose the right one here. The launcher restarts with it.": "Godzina wyświetlana przez launcher. Niektóre telewizory podają aplikacjom godzinę przesuniętą o godzinę względem własnego zegara: wybierz tutaj właściwą. Launcher uruchomi się z nią ponownie.",
     "Visual Effects": "Efekty wizualne",
     "Blur and glass. Prettier but slower: off by default so the screen stays smooth.": "Rozmycie i szkło. Ładniej, ale wolniej: domyślnie wyłączone, aby ekran działał płynnie.",
     "Power and Energy Saving": "Zasilanie i oszczędzanie energii",

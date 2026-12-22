@@ -490,6 +490,8 @@ window.APL_LANG_TR = {
     "Automatic follows the screen's language. The launcher restarts to apply it.": "Otomatik, ekranın dilini izler. Uygulamak için launcher yeniden başlar.",
     "24-Hour Time": "24 saat biçimi",
     "Time format on the Home Screen and in Control Center.": "Ana Ekranda ve Kontrol Merkezi'nde saat biçimi.",
+    "Clock": "Saat",
+    "The time the launcher shows. Some TVs give their apps a time an hour off their own clock: choose the right one here. The launcher restarts with it.": "Başlatıcının gösterdiği saat. Bazı TV'ler uygulamalarına kendi saatinden bir saat farklı bir saat verir: doğru olanı burada seç. Başlatıcı bununla yeniden başlar.",
     "Visual Effects": "Görsel efektler",
     "Blur and glass. Prettier but slower: off by default so the screen stays smooth.": "Bulanıklık ve cam. Daha güzel ama daha yavaş: ekran akıcı kalsın diye varsayılan olarak kapalı.",
     "Power and Energy Saving": "Güç ve enerji tasarrufu",

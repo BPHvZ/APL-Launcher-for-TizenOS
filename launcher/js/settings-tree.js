@@ -46,6 +46,17 @@
         });
     }
     /* A row that only works through Vetro: without it on the screen, it says so (settings.js, needsVetro). */
+    // (1.4.3) Clock: Automatic, then the time with each shift from -3 h to +3 h, as the Home Screen writes it
+    function hhmm(d) {
+        var h = d.getHours(), m = (d.getMinutes() < 10 ? "0" : "") + d.getMinutes();
+        return sys.pref("clock24") ? (h < 10 ? "0" : "") + h + ":" + m : ((h % 12) || 12) + ":" + m + (h < 12 ? " AM" : " PM");
+    }
+    function shiftName(m) { if (!m) return "0 h"; var a = Math.abs(m), h = Math.floor(a / 60), r = a % 60; return (m < 0 ? "-" : "+") + (h ? h + " h" : "") + (r ? (h ? " " : "") + r + " min" : ""); }
+    function clockChoices() {
+        var l = [["auto", APL.t("Automatic") + " (" + hhmm(APL.clock.at("auto")) + ")"]];
+        for (var m = -180; m <= 180; m += 30) l.push([m, hhmm(APL.clock.at(m)) + " (" + shiftName(m) + ")"]);
+        return l;
+    }
     function vetro(item) { item.vetro = true; return item; }
     /* Real setting of the screen (sys.native): slider without "options", otherwise a list of values. */
     function n(id, label, desc, options, format) { return { type: "native", id: id, label: label, desc: desc, options: options, format: format }; }
@@ -327,6 +338,11 @@
                     APL.t("Automatic follows the screen's language. The launcher restarts to apply it."),
                     function (v) { if (v !== language) setTimeout(function () { global.location.reload(); }, 400); }),
                 toggle(APL.t("24-Hour Time"), "clock24", APL.t("Time format on the Home Screen and in Control Center.")),
+                /* (1.4.3, Reddit) some Samsung TVs give their apps a time an hour off their own clock: js/clock.js corrects
+                   the ones it is sure of, the right time is chosen here on the others. Each choice says the time it makes */
+                APL.clock ? choice(APL.t("Clock"), "clockShift", clockChoices,
+                    APL.t("The time the launcher shows. Some TVs give their apps a time an hour off their own clock: choose the right one here. The launcher restarts with it."),
+                    function () { setTimeout(function () { global.location.reload(); }, 400); }) : null,
                 // (1.3.16) #85, #71: typed on the phone, and a copy of the settings kept there (js/phone.js)
                 action(APL.t("From Your Phone"), function () { if (APL.phone) APL.phone.open(); },
                     APL.t("A page on your phone: Home Assistant's address and token, the API keys, and a copy of your settings (app order, hidden apps, profiles, appearance) to keep and to send back after a reset."), "phone"),

@@ -30,6 +30,7 @@
     var DEFAULTS = {
         profileName: "",            // first name shown in Control Center (Settings)
         clock24: true,
+        clockShift: "auto",         // (1.4.3, js/clock.js) "auto": the TV's own clock when it is sure, or minutes added by hand
         showHint: true,
         reduceMotion: false,
         dnd: false,

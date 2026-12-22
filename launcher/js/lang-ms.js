@@ -435,6 +435,8 @@ window.APL_LANG_MS = {
     "Automatic follows the screen's language. The launcher restarts to apply it.": "Automatik mengikut bahasa skrin. Pelancar dimulakan semula untuk menggunakannya.",
     "24-Hour Time": "Masa 24 Jam",
     "Time format on the Home Screen and in Control Center.": "Format masa di Skrin Utama dan di Pusat Kawalan.",
+    "Clock": "Jam",
+    "The time the launcher shows. Some TVs give their apps a time an hour off their own clock: choose the right one here. The launcher restarts with it.": "Masa yang ditunjukkan oleh pelancar. Sesetengah TV memberi aplnya masa yang berbeza sejam daripada jamnya sendiri: pilih masa yang betul di sini. Pelancar dimulakan semula dengannya.",
     "Visual Effects": "Kesan Visual",
     "Blur and glass. Prettier but slower: off by default so the screen stays smooth.": "Kabur dan kaca. Lebih cantik tetapi lebih perlahan: dimatikan secara lalai supaya skrin kekal lancar.",
     "Power and Energy Saving": "Kuasa dan Penjimatan Tenaga",
