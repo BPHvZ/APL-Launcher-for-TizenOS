@@ -49,6 +49,7 @@
     })();
     var KEYS = global.APL_KEYS;
     var TTL = 6 * 3600 * 1000;
+    var SERVER_TTL = 24 * 3600 * 1000;      // (1.4.2) through APL Suite's server (no TMDB key): once a day
     var CACHE_VERSION = 9;              // 9: What's Popular (Nuvio, trending) in the screen's language too (#56); 8: in the screen's own language (APL.contentLocale, #56); 7: films and series carry their overview (#56: kept 6 h, it never showed after 1.3.6); 3: movies and series carry their title and their rating; 4: Smart Hub items their deep link; 5: "tv" / "movie", translated when shown; 6: all audiences only on LG
     var MIN_VOTES = 20;                 // below that, a rating doesn't mean anything yet
 
@@ -261,8 +262,43 @@
        each asked TMDB for the same ids, so every series on the Top Shelf was looked up twice. */
     var idsAsked = {};
     function getIds(url) {
-        if (!idsAsked[url]) idsAsked[url] = getJson(url).then(null, function (e) { delete idsAsked[url]; throw e; });
+        // (1.4.2) a title's ids never change: kept 30 days (facts below), one request less per title and per refresh
+        var key = /\/external_ids(\?|$)/.test(url) ? "x" + url.replace(/^https?:\/\/[^\/]+\/(3|v1\/tmdb)/, "").replace(/\?.*$/, "") : "";
+        var known = key ? factGet(key) : null;
+        if (known) return Promise.resolve(known);
+        if (!idsAsked[url]) idsAsked[url] = getJson(url).then(function (j) {
+            if (key && j) factPut(key, { imdb_id: j.imdb_id || null, tvdb_id: j.tvdb_id || null });
+            return j;
+        }, function (e) { delete idsAsked[url]; throw e; });
         return idsAsked[url];
+    }
+
+    /* ---------- facts about a title that don't change (1.4.2) ----------
+       Its IMDb and TVDB ids and whether it suits the family, kept 30 days (600 at most): a popular list changes
+       little from one day to the next, so a refresh asks only about the new titles. Without a TMDB key every
+       request goes through APL Suite's server, paid by the request: about 40 per service and per refresh before. */
+    var FACTS = "apl.facts", FACT_TTL = 30 * 24 * 3600 * 1000, FACT_MAX = 600, facts = null;
+    function factsNow() {
+        if (facts) return facts;
+        try { facts = JSON.parse(global.localStorage.getItem(FACTS) || "{}") || {}; } catch (e) { facts = {}; }
+        return facts;
+    }
+    function factGet(k) {
+        var f = factsNow()[k];
+        return f && Date.now() - f.t < FACT_TTL ? f.v : null;
+    }
+    var factTimer = 0;
+    function factPut(k, v) {
+        var all = factsNow();
+        all[k] = { v: v, t: Date.now() };
+        if (factTimer) return;
+        factTimer = global.setTimeout(function () {        // one write for a whole list, not one per title
+            factTimer = 0;
+            var keys = Object.keys(all).sort(function (a, b) { return all[b].t - all[a].t; });
+            keys.slice(FACT_MAX).forEach(function (x) { delete all[x]; });
+            keys.slice(0, FACT_MAX).forEach(function (x) { if (Date.now() - all[x].t >= FACT_TTL) delete all[x]; });
+            try { global.localStorage.setItem(FACTS, JSON.stringify(all)); } catch (e) {}
+        }, 2000);
     }
 
     var TMDB = "https://api.themoviedb.org/3";
@@ -277,6 +313,7 @@
     function viaServer() {
         return !KEYS.tmdb && (!APL.sys.PREVIEW || /^(localhost|127\.0\.0\.1)$/.test(String(global.location && global.location.hostname)));
     }
+    function tmdbTtl() { return viaServer() ? SERVER_TTL : TTL; }
     function hasTmdb() { return !!KEYS.tmdb || viaServer(); }
     /* path: "/discover/tv"; query: "language=fr-FR&…" without a key. null: no way to ask it. */
     function tmdbUrl(path, query) {
@@ -400,6 +437,8 @@
     function ageOk(r) {
         if (r.adult) return Promise.resolve(false);
         var path = r._kind === "tv" ? "/tv/" + r.id + "/content_ratings" : "/movie/" + r.id + "/release_dates";
+        var key = "a" + (ALL_AGES ? "10" : "16") + path, known = factGet(key);        // (1.4.2) kept 30 days
+        if (known !== null) return Promise.resolve(known === 1);
         return tmdbGet(path, "").then(function (j) {
             var by = {};
             (j.results || []).forEach(function (x) {
@@ -413,7 +452,9 @@
             });
             var worst = -1;
             ["US", "GB", "DE", "FR", REGION].forEach(function (cc) { if (by[cc]) worst = Math.max(worst, minAge(cc, by[cc])); });
-            return worst >= 0 && worst < (ALL_AGES ? 10 : 16);
+            var ok = worst >= 0 && worst < (ALL_AGES ? 10 : 16);
+            factPut(key, ok ? 1 : 0);
+            return ok;
         }).catch(function () { return false; });
     }
     /* The most popular ones, or on LG the most popular for all audiences (more are looked at: few are) */
@@ -865,11 +906,11 @@
         if (ck && CONSOLES[ck]) return { id: "console-" + ck, load: function () { return consoleGames(ck); } };
         if (app.live === "sports") return { id: "sports", load: sports };
         if (app.live === "dailymotion") return { id: "dailymotion", load: dailymotion };
-        if (app.live === "trending") return hasTmdb() ? { id: "trending", load: trending } : null;
-        if (app.live === "anime") return hasTmdb() ? { id: "anime", load: anime } : null;
+        if (app.live === "trending") return hasTmdb() ? { id: "trending", ttl: tmdbTtl(), load: trending } : null;
+        if (app.live === "anime") return hasTmdb() ? { id: "anime", ttl: tmdbTtl(), load: anime } : null;
         // Streaming service: known in advance, or recognised automatically (autoart.js)
         var p = TMDB_PROVIDERS[app.key] || app.tmdbProvider;
-        if (p && hasTmdb()) return { id: "tmdb-" + p, load: function () { return tmdb(p); } };
+        if (p && hasTmdb()) return { id: "tmdb-" + p, ttl: tmdbTtl(), load: function () { return tmdb(p); } };
         if (MUSIC_KEYS[app.key] || app.music) return { id: "music-" + REGION, load: appleCharts };
         return null;
     }
