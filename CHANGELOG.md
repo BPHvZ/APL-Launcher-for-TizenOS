@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.2
+- **The Top Shelf without a TMDB key.** Without one, Netflix, Prime Video, Disney+ and the other services showed only a plain colour (Reddit). Their popular films and series, the trailers and the artwork now come through APL Suite's own server, the one APL TV uses. Settings > Online Services > TMDB Key says Not needed; a key of your own, set in APL Launcher Setup, still comes first. The lists are kept a day, and what never changes about a title (its ids, whether it suits the family) 30 days, so a day's refresh asks about two things per service.
+- **Updates never mix two versions.** Right after a release, GitHub can serve some old files for a few minutes. A screen now reads the new version's files at its release tag and checks each one before installing; a file that does not match waits 10 minutes and is tried again, instead of an update made of old and new files. A manual check says the new version is still arriving.
+- **Fire TV** in the README: the same Downloader code, 9890834. And Troubleshooting says what to do when a Samsung software update takes Vetro's root away.
+
 ## 1.4.1
 - **The new logo everywhere**, the one of aplsuite.com: the A in five metal bars, the middle one lit in red.
   - **Samsung:** the icon in the TV's list of apps, after APL Launcher Setup 1.4.1 installs the launcher again (the launcher's own update cannot change it).

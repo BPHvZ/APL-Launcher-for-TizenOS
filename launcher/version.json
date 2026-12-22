@@ -1,9 +1,9 @@
 {
- "version": "1.4.1",
- "ref": "v1.4.1",
+ "version": "1.4.2",
+ "ref": "v1.4.2",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "The new logo on Samsung, LG, Android and APL Launcher Setup, and APL TV's new tile",
+ "notes": "The Top Shelf without a TMDB key, and updates that never mix two versions",
  "scripts": [
   "js/diag.js",
   "js/webos.js",
