@@ -51,7 +51,7 @@ Pick the line for your TV. **APL Launcher Setup** (Windows) does everything for 
 | **Samsung, not rooted** | — | [Apps2Samsung](#apps2samsung-samsung): the launcher as an app |
 | **LG, rooted** (Homebrew Channel) | [APL Launcher Setup](#apl-launcher-setup-windows): everything, in about a minute | [Homebrew Channel repository](#homebrew-channel-lg-rooted), then [one SSH command](#root-features-on-lg-by-hand) for the root features |
 | **LG, not rooted** | [APL Launcher Setup](#apl-launcher-setup-windows) through LG's Developer Mode | — (without root, LG lets only a PC install apps) |
-| **Android TV, Google TV** | [APL Launcher Setup](#apl-launcher-setup-windows) with adb | The [Downloader](#downloader-android-tv) app on the TV, code **9890834** |
+| **Android TV, Google TV, Fire TV** | [APL Launcher Setup](#apl-launcher-setup-windows) with adb | The [Downloader](#downloader-android-tv) app on the TV, code **9890834** |
 
 All the files are on the [latest release](https://github.com/Knikt/APL-Launcher/releases/latest).
 
@@ -101,6 +101,8 @@ No PC needed. Install the **Downloader** app (by AFTVnews) on the TV, open it an
 For the Home button (Home, holding Home and ⏯ over every app), add **APL Launcher Home Button**, a small second app: `https://github.com/Knikt/APL-Launcher/releases/latest/download/apl-launcher-home-button.apk`. It is separate because Google Play Protect blocks any sideloaded app that uses Accessibility: turn off *Scan apps with Play Protect* (Play Store › profile › Settings › Play Protect) while installing it, then turn it back on. The launcher explains it in *Settings › Android TV* ([docs/android.md](docs/android.md)).
 
 It always gives the latest version. Install it, then open APL Launcher: it asks for what Home needs.
+
+**Fire TV:** get Downloader from Amazon's Appstore, allow it in *Settings › My Fire TV › Developer Options › Install unknown apps*, then type the same code. Not tried on a Fire TV yet: Amazon may keep its own home screen on the Home button, so open APL Launcher from *Your Apps* if Home doesn't reach it.
 
 ### adb, by hand (Android TV)
 

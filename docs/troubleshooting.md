@@ -34,7 +34,8 @@
 | Holding OK opens the app instead of the menu | The launcher handles remotes that repeat a held key as press/release pairs. If it still happens, tell us your remote model. |
 | Brightness, picture settings or Bluetooth show *Indisponible* or *Failed to fetch* | These need Vetro and the launcher's private relay: check that Vetro is running, then install again. |
 | Switching to an HDMI input does nothing | The launcher asks Samsung's TV app directly. If that fails, it opens Samsung's source list. |
-| The live Top Shelf stays on the app's artwork | Add a TMDB key on the **Install** page of APL Launcher Setup, and check the network. If you use your own ad blocker, allow `api.themoviedb.org` and `image.tmdb.org`. |
+| The live Top Shelf stays on the app's artwork | Since 1.4.2 no TMDB key is needed: without one, the films and series come through APL Suite's server. Check the network, and if you use your own ad blocker, allow `apl-tv-data.apl-tv.workers.dev` (or `api.themoviedb.org` with your own key) and `image.tmdb.org`. YouTube's and the other apps' Top Shelf have their own sources ([visuals-and-apis.md](visuals-and-apis.md)). |
+| After a Samsung software update, Home opens Samsung's home again and *Link to Vetro* says "no root agent connected" | The update closed the hole Vetro uses for root. The launcher stays installed and opens from *Apps*, but the Home button, the Control Center over apps and the optimizer need root. Check Vetro's page for that firmware, and turn off *Auto Update* (*Settings › Support › Software Update*) until Vetro supports it: Samsung's updates can't be undone. |
 
 ## Updates
 
