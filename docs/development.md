@@ -93,12 +93,14 @@ A small .NET app for Tizen's native toolkit, kept hidden in memory:
 
 ## Releasing (automatic updates)
 
-1. Change the code, then raise `version="…"` in `launcher/config.xml`.
-2. Run `python3 tools/make-build.py --notes "what changed"`. It writes `launcher/version.json` and `launcher/js/build.js`.
-3. Run `python3 tools/check.py`, the same check as CI.
-4. Push to `main`, the branch the screens follow (`BRANCH` in `launcher/js/boot.js`).
+Publish in two pushes, at least 6 minutes apart. GitHub serves `main` from its cache for up to 5 minutes after a push, whatever the query string, and screens with a launcher older than 1.4.2 read their update from `main`: if they see the new version before the cache has the new files, they install old and new files mixed.
 
-Screens check `version.json` every 6 hours. They download the scripts and styles, keep them in local storage, and restart on the home screen. New images are read from GitHub, so **the repository must be public**.
+1. Change the code. Run `python3 tools/make-build.py --notes "…"` and `python3 tools/check.py` with the version unchanged, commit and push to `main`. Screens do not update yet: `version.json` still gives the current version.
+2. Wait 6 minutes.
+3. Raise `version="…"` in `launcher/config.xml` and add the CHANGELOG section. Run `python3 tools/make-build.py --notes "what changed"` and `python3 tools/check.py`, the same check as CI.
+4. Commit, tag the commit `v<version>`, and push both at once: `git push --atomic origin HEAD:main v<version>`.
+
+Screens check `version.json` every 6 hours. They download the scripts and styles, keep them in local storage, and restart on the home screen. Since 1.4.2 they read the version's files at its tag (`ref` in `version.json`), which never changes, and check each one against its fingerprint (`sums`). A file that does not match is not installed, and the screen tries again 10 minutes later, up to 6 times. New images are read from GitHub, so **the repository must be public**.
 
 Changes to `boot.js`, or new privileges in `config.xml`, cannot be applied this way. Raise `LOADER` or `REINSTALL` in `tools/make-build.py`, and screens will ask for APL Launcher Setup.
 

@@ -713,6 +713,7 @@ window.APL_LANG_PL = {
     "No Alexa on this screen": "Brak Alexy na tym ekranie",
     "Vetro did not turn the microphone back on": "Vetro nie włączyło ponownie mikrofonu",
     "not enough space on the screen": "za mało miejsca na ekranie",
+    "the new version is still arriving on GitHub": "nowa wersja wciąż dociera na GitHub",
     "Preview: updates happen on the screen": "Podgląd: aktualizacje odbywają się na ekranie",
     "Checking for an update…": "Sprawdzanie aktualizacji…",
     "The launcher is up to date (version {v})": "Launcher jest aktualny (wersja {v})",

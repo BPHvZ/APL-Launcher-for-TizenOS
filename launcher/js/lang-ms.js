@@ -603,6 +603,7 @@ window.APL_LANG_MS = {
     "No Alexa on this screen": "Tiada Alexa pada skrin ini",
     "Vetro did not turn the microphone back on": "Vetro tidak menghidupkan semula mikrofon",
     "not enough space on the screen": "ruang tidak mencukupi pada skrin",
+    "the new version is still arriving on GitHub": "versi baharu masih sedang tiba di GitHub",
     "Preview: updates happen on the screen": "Pratonton: kemas kini berlaku pada skrin",
     "Checking for an update…": "Menyemak kemas kini…",
     "The launcher is up to date (version {v})": "Pelancar adalah terkini (versi {v})",

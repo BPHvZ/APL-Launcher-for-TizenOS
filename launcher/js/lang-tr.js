@@ -652,6 +652,7 @@ window.APL_LANG_TR = {
     "No Alexa on this screen": "Bu ekranda Alexa yok",
     "Vetro did not turn the microphone back on": "Vetro mikrofonu yeniden açmadı",
     "not enough space on the screen": "ekranda yeterli alan yok",
+    "the new version is still arriving on GitHub": "yeni sürüm GitHub'a hâlâ ulaşıyor",
     "Preview: updates happen on the screen": "Önizleme: güncellemeler ekranda yapılır",
     "Checking for an update…": "Güncelleme denetleniyor…",
     "The launcher is up to date (version {v})": "Launcher güncel (sürüm {v})",

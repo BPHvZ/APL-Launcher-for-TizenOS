@@ -11,6 +11,13 @@
    An update that changes the app's permissions (config.xml) or the
    loader cannot be done this way: a message then asks to run
    APL Launcher Setup again, just once.
+
+   No mix of two versions: GitHub serves main from its cache for up to
+   5 minutes after a push, so a screen could get some new files and
+   some old ones. The version's files are read at its tag (version.json
+   "ref"), which never changes, and each one must match its fingerprint
+   ("sums", written by tools/make-build.py). Otherwise nothing is
+   installed and the screen tries again 10 minutes later.
    ============================================================ */
 (function (global) {
     "use strict";
@@ -19,10 +26,41 @@
     if (!U) return;
 
     var busy = false;
+    var retries = {};                       // version -> tries after files that did not match
 
     function getText(url) {
         return global.fetch(url + (url.indexOf("?") > -1 ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" })
             .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); });
+    }
+
+    /* Fingerprint of a file: FNV-1a over its text, CRLF as LF. The same as fingerprint() in
+       tools/make-build.py: the two must not differ. */
+    function sum(t) {
+        t = String(t).replace(/\r\n/g, "\n");
+        var h = 0x811c9dc5;
+        for (var i = 0; i < t.length; i++) {
+            h ^= t.charCodeAt(i);
+            h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);      // h * 16777619, kept to 32 bits
+        }
+        return ("0000000" + (h >>> 0).toString(16)).slice(-8);
+    }
+    /* The version's own files: at its tag when GitHub has it, otherwise on main. */
+    function at(ref) {
+        return "https://raw.githubusercontent.com/" + U.REPO + "/" + ref + "/launcher/";
+    }
+    function manifestOf(v) {
+        if (!v.ref || !/^[\w.\-]+$/.test(v.ref)) return Promise.resolve({ v: v, base: U.RAW });
+        var base = at(v.ref);
+        return getText(base + "version.json").then(function (txt) {
+            var t = JSON.parse(txt);
+            return t.version === v.version ? { v: t, base: base } : { v: v, base: U.RAW };
+        }, function () { return { v: v, base: U.RAW }; });
+    }
+    function stale(path, version) {
+        var e = new Error(APL.t("the new version is still arriving on GitHub"));
+        e.stale = path;
+        e.version = version;
+        return e;
     }
 
     function save(bundle) {
@@ -71,17 +109,30 @@
                 }
                 return;
             }
-            var paths = (v.scripts || []).concat(v.styles || []).filter(function (p) { return !/\.local\./.test(p); });
-            var files = {};
-            return Promise.all(paths.map(function (p) {
-                return getText(U.RAW + p).then(function (t) { files[p] = t; });
-            })).then(function () {
-                save({ version: v.version, loader: v.loader || 1, scripts: v.scripts, styles: v.styles,
-                       body: v.body || null, files: files, at: Date.now() });
-                APL.toast(APL.t("Update {v} installed — {notes}", { v: v.version, notes: v.notes || APL.t("new launcher features") }));
-                restartWhenIdle();
+            return manifestOf(v).then(function (m) {
+                v = m.v;
+                var paths = (v.scripts || []).concat(v.styles || []).filter(function (p) { return !/\.local\./.test(p); });
+                var files = {}, sums = v.sums || null;
+                return Promise.all(paths.map(function (p) {
+                    return getText(m.base + p).then(function (t) {
+                        if (sums && sums[p] && sum(t) !== sums[p]) throw stale(p, v.version);
+                        files[p] = t;
+                    });
+                })).then(function () {
+                    save({ version: v.version, ref: m.base === U.RAW ? null : v.ref, loader: v.loader || 1, scripts: v.scripts,
+                           styles: v.styles, body: v.body || null, files: files, at: Date.now() });
+                    APL.toast(APL.t("Update {v} installed — {notes}", { v: v.version, notes: v.notes || APL.t("new launcher features") }));
+                    restartWhenIdle();
+                });
             });
         }).catch(function (e) {
+            // Files that do not match: GitHub is still sending the old ones. Again in 10 minutes, up to 6 times
+            if (e && e.stale && !manual) {
+                var n = retries[e.version] = (retries[e.version] || 0) + 1;
+                try { console.warn("APL: update not installed, " + e.stale + " does not match (try " + n + ")"); } catch (x) {}
+                if (n <= 6) setTimeout(function () { check(false); }, 10 * 60 * 1000);
+                return;
+            }
             if (!manual) return;
             if (/HTTP 404/.test(e.message)) APL.toast(APL.t("Update failed: the launcher's GitHub repository is private (it must be public)."));
             else APL.toast(APL.t("Update failed: {error}. Try again later.", { error: e.message || APL.t("no network") }));
@@ -147,6 +198,6 @@
         setInterval(auto, 6 * 3600 * 1000);
     }
 
-    APL.updater = { check: check, reset: reset, running: function () { return U.running; },
+    APL.updater = { check: check, reset: reset, sum: sum, running: function () { return U.running; },
                     installed: function () { return U.installed; }, fromBundle: function () { return U.fromBundle; } };
 })(window);
