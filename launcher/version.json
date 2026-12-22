@@ -1,9 +1,9 @@
 {
- "version": "1.4.2",
- "ref": "v1.4.2",
+ "version": "1.4.3",
+ "ref": "v1.4.3",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "The Top Shelf without a TMDB key, and updates that never mix two versions",
+ "notes": "The right time on Samsung TVs that give their apps another time zone",
  "scripts": [
   "js/clock.js",
   "js/diag.js",
