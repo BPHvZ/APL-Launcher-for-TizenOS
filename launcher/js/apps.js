@@ -84,8 +84,10 @@
     /* Samsung's preinstalled streaming apps, under Samsung ids and so filtered out with its services: the
        real apps, not the "-dummy" entries that stand for them in Samsung's home. Apple TV is aria-video.
        Reported on Tizen 6.5 (issue #21); the same ids on the M8. Netflix too (org.tizen.netflix-app, on the
-       M8 and an S95C reported on Reddit): it was missing from the Home Screen and from Show on Home Screen. */
-    var PRELOADED = ["org.tizen.primevideo", "com.samsung.tv.aria-video", "org.tizen.netflix-app"];
+       M8 and an S95C reported on Reddit): it was missing from the Home Screen and from Show on Home Screen.
+       Apple Music's native entry was observed on a TV alongside a separate -dummy entry; keep only the native one. */
+    var PRELOADED = ["org.tizen.primevideo", "com.samsung.tv.aria-video", "org.tizen.netflix-app",
+        "org.tizen.apple.apple-music"];
     /* Apps with an id of their own rather than a Store one. Overscan for Hue (Hue light sync, a native app from
        Apps2Samsung, github.com/burkben/Overscan) is org.tizenhuesync.tv.ui, named "Overscan" like the browser (#69). */
     var THIRD_PARTY_APPS = ["org.omegatube.app", "org.tizenhuesync.tv.ui"];
